@@ -55,11 +55,17 @@ struct RootView: View {
         case .gotcha:
             GotchaDemoView()
         case .scopedPlain:
-            ScopedRecordingView(title: "Scoped: plain button", content: ScopedDotPlainButton())
+            ScopedRecordingView(title: "Scoped: plain button") {
+                ScopedDotPlainButton()
+            }
         case .scopedWithAnimation:
-            ScopedRecordingView(title: "Scoped: withAnimation button", content: ScopedDotWithAnimationButton())
+            ScopedRecordingView(title: "Scoped: withAnimation button") {
+                ScopedDotWithAnimationButton()
+            }
         case .scopedValueAfter:
-            ScopedRecordingView(title: "Scoped: body + animation(value:)", content: ScopedDotValueAfterBody())
+            ScopedRecordingView(title: "Scoped: body + animation(value:)") {
+                ScopedDotValueAfterBody()
+            }
         case .uikit:
             UIKitModernSpringDemo()
         }
