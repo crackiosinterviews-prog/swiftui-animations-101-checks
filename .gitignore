@@ -1,4 +1,5 @@
 ci-artifacts/
+ci-artifacts-new/
 ep01/Ep01Verify/DerivedData*/
 ep01/Ep01Verify/build-deploy-*/
 ep01/Ep01Verify/availability-artifacts/
