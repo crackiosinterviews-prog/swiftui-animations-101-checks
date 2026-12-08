@@ -1,0 +1,2 @@
+swiftc -typecheck iOS 15
+EXIT: 0

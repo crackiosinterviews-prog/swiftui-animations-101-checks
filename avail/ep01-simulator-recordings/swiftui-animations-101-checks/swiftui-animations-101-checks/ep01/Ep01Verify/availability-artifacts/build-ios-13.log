@@ -1,0 +1,314 @@
+======== iOS 13 deployment target (full app) ========
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project Ep01Verify.xcodeproj -scheme Ep01Verify -destination "platform=iOS Simulator,id=FD02B600-5405-4EAA-A0CC-D4380BE71419" -derivedDataPath /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13 CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=13.0 build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    IPHONEOS_DEPLOYMENT_TARGET = 13.0
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:FD02B600-5405-4EAA-A0CC-D4380BE71419, OS:26.2, name:iPhone 16 Pro Max }
+{ platform:iOS Simulator, arch:x86_64, id:FD02B600-5405-4EAA-A0CC-D4380BE71419, OS:26.2, name:iPhone 16 Pro Max }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Ep01Verify' in project 'Ep01Verify' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 54ff61b9d5f65c43ea1d2823e14df1f2
+Build description path: /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/XCBuildData/54ff61b9d5f65c43ea1d2823e14df1f2.xcbuilddata
+ClangStatCache /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -o /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify-68a152b7ef8bb8d0d4897b971d9c58be-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify-68a152b7ef8bb8d0d4897b971d9c58be-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Ep01Verify.xcodeproj
+    builtin-create-build-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/empty-Ep01Verify.plist (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/empty-Ep01Verify.plist
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify_const_extract_protocols.json (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.SwiftFileList (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.SwiftConstValuesFileList (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.LinkFileList (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-OutputFileMap.json (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.DependencyStaticMetadataFileList (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.DependencyMetadataFileList (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-project-headers.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-own-target-headers.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-generated-files.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-target-headers.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-non-framework-target-headers.hmap (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-DebugDylibPath-normal-arm64.txt (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-DebugDylibInstallName-normal-arm64.txt (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    write-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    /bin/mkdir -p /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app
+
+ProcessInfoPlistFile /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app/Info.plist /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/empty-Ep01Verify.plist (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    builtin-infoPlistUtility /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/empty-Ep01Verify.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app/Info.plist
+
+Ld /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app/__preview.dylib normal (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios13.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -F/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -install_name @rpath/Ep01Verify.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify_dependency_info.dat -o /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/Ep01Verify.app/__preview.dylib
+
+SwiftDriver Ep01Verify normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Ep01Verify -Onone -enforce-exclusivity\=checked @/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios13.0-simulator -g -module-cache-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -F /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-generated-files.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-own-target-headers.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-project-headers.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-Swift.h -working-directory /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/ptrauth-52OWYG5QYECZDCX6K0TX11N7R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_stddef-ODLR76KW5ZAYRF8KDU8GR8ON.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_SwiftConcurrencyShims-8ND8MECHHRFNJVCHUMYI63VYQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_stdbool-964ON5OMWBYFYNSSC50MMBTP3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_float-DSEUVXAFKL2OF1UKT2NMXX90I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/SwiftShims-81KNMSKE16V896QHXZVAIK61O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/ptrcheck-A6UOUWSYZY6CVAL2O8QNUT9EA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_AvailabilityInternal-3QZUNZF0HPSV4WWFWUHIS5PWT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/DeveloperToolsSupport-5ZVVKJ8FJ2YDJP8O9PR90PEM3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_stdarg-5NCUVQ14EA3QACKFIKNJLX131.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_DarwinFoundation1-EAM0GF67GMJOEWUX0MYY8IB6E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_limits-BIVJTPNE5HHJYBOH4PER3AO7F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_DarwinFoundation2-85RJ2ZRIGTEE8BYSCBY93W3FD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_tgmath-825K7OQRNUKBR832BQSD7NQ3U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/sys_types-C8HM9OQH03O9SY7Q26AVW5QCW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_stdint-S4SPID69SCT4C0UACEUI6IGH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_DarwinFoundation3-DHXFCC3JLXKV63L89RESJZ3S8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_intrinsics-BF4XRULZ4HCEEI2BP86DM38BG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_stdatomic-ZTI3HYKQJ0DALG18QGBRIP2Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/_Builtin_inttypes-7TGQTD13KDLBASS8DRC4RMXLG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Darwin-D056UYMQDKFRL8ZSVZIV2W1Y8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/simd-8QZVUIPVJHQ7VHQZRKC3Y0DM2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/MachO-D1H8IA5YOUSGLY835SXZVNE4F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/ObjectiveC-5SIMINB9RVZ4O91WLEDV155OB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/os_object-6S87I4LF4Z38T7NERZWZ4FCP4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Spatial-7TKHFEX5RR1NT4JOLDV7TQ24E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/os_workgroup-42NZRWDWQM1GDBDQT231W98FN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Dispatch-1S05NZQD8BK2Q9F3GDY9RJ3F4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreFoundation-30FZ6JS3GAHCANOABNQVIQSUT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/XPC-E5YZKGHDD8O7D28Y00TOCEE9R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/os-2B9T41XWEH5SZDWG3WH22L0DK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreGraphics-3R97PLPQOIBQ03N5KRB7X7WOR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Security-D8X6CW3ZWZBS47Y3UE1T465OQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CFNetwork-E078XTAG95JBJDNL8L23W5CN9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Foundation-3ER2FA6R1C4RSYBBIZ5EBHQ3B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreText-106CFX3AFFOB7HIQZC86GCI2Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/ImageIO-AJPEPQP27CFL60DV5TE0GOL3B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/OSLog-1ISA96YA3KT7UDATE3C1QHSC5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/OpenGLES-67V1UX7BVCVCM4YJ506ZBPKCF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/UIUtilities-4N4E4CL31ZTY12AXSJTBJ6Z6G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Symbols-4BNEKIZ1YXOFMLDZCX2JFGKL8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/UniformTypeIdentifiers-73WML4BXY7VUS7F4ICWV43GIF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/UserNotifications-5DFPMY2ONKRG8VWLEXI0HCXIU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreData-3IHUM9M851SGM0ROWZPR3GG7J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/DataDetection-50GOG9TJSWT6YY18S52OX8Y1J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/FileProvider-EHB0YG9VQ70WHFZIYYR64J5ZU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreTransferable-BD14Z670EMQA9VJHTG8XDGRSZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Accessibility-1MM7X1Z0PJK7LXHXHWMKOESNP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/IOSurface-I1K7949M6QRG97K7WVCBGPLW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Metal-ABBG1UQ7I18CVPJU0IN4JBPES.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreVideo-D74CPKDWOA29CQGWQUWDZUCUE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/QuartzCore-7IR21B58YC1UFR0JG7LVNJTOU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/CoreImage-1ZOQEJ6N2RQ3NPIIHU8R9BAUC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/SwiftUICore-94XAFTG3MP537OETWXBERYFSL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/UIKit-2A4JBJPH1CTYM2GA7X2RGAM2D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/SwiftUI-36O343IGYW4G0U1699LB7KGEP.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Ep01Verify (in target 'Ep01Verify' from project 'Ep01Verify')
+
+EmitSwiftModule normal arm64 (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    
+/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift:3:1: error: 'main()' is only available in iOS 14.0 or newer
+@main
+^
+/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift:4:8: note: add '@available' attribute to enclosing struct
+struct Ep01VerifyApp: App {
+       ^
+/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift:5:20: error: 'Scene' is only available in iOS 14.0 or newer
+    var body: some Scene {
+                   ^
+/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift:5:9: note: add '@available' attribute to enclosing property
+    var body: some Scene {
+        ^
+/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift:4:8: note: add '@available' attribute to enclosing struct
+struct Ep01VerifyApp: App {
+       ^
+
+Failed frontend command:
+/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-function-bodies-without-types /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/AutoDemo.swift /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/snippets/Ep01Snippets.swift /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift -target arm64-apple-ios13.0-simulator -load-resolved-plugin /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -I /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -F /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -module-cache-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -swift-version 5 -enforce-exclusivity\=checked -Onone -D DEBUG -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-generated-files.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-own-target-headers.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Ep01Verify-project-headers.hmap -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Ep01Verify -frontend-parseable-output -disable-clang-spi -target-sdk-version 26.2 -target-sdk-name iphonesimulator26.2 -clang-target arm64-apple-ios26.2-simulator -in-process-plugin-server-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -emit-module-doc-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.swiftdoc -emit-module-source-info-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.swiftsourceinfo -emit-objc-header-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-Swift.h -serialize-diagnostics-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-primary-emit-module.dia -emit-dependencies-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify-primary-emit-module.d -o /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.swiftmodule -emit-abi-descriptor-path /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/DerivedData-ios13/Build/Intermediates.noindex/Ep01Verify.build/Debug-iphonesimulator/Ep01Verify.build/Objects-normal/arm64/Ep01Verify.abi.json
+SwiftCompile normal arm64 Compiling\ Ep01VerifyApp.swift /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+SwiftCompile normal arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/Ep01VerifyApp.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    
+
+SwiftCompile normal arm64 Compiling\ Ep01Snippets.swift /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/snippets/Ep01Snippets.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+
+SwiftCompile normal arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/snippets/Ep01Snippets.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    
+
+SwiftCompile normal arm64 Compiling\ AutoDemo.swift /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/AutoDemo.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+SwiftCompile normal arm64 /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/Sources/AutoDemo.swift (in target 'Ep01Verify' from project 'Ep01Verify')
+    cd /Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify
+    
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	EmitSwiftModule normal arm64 (in target 'Ep01Verify' from project 'Ep01Verify')
+	SwiftEmitModule normal arm64 Emitting\ module\ for\ Ep01Verify (in target 'Ep01Verify' from project 'Ep01Verify')
+	Building project Ep01Verify with scheme Ep01Verify
+(3 failures)
+EXIT_CODE: 65

@@ -25,9 +25,13 @@ jobs:
       - name: Build and record simulator clips
         working-directory: ep01/Ep01Verify
         run: |
-          chmod +x scripts/ci/build-and-record.sh
+          chmod +x scripts/ci/build-and-record.sh scripts/ci/record-showcase.sh
           export ARTIFACTS_DIR="$RUNNER_TEMP/artifacts"
           ./scripts/ci/build-and-record.sh
+
+      - name: Record premium showcase reels
+        working-directory: ep01/Ep01Verify
+        run: ./scripts/ci/record-showcase.sh
 
       - name: Deployment target matrix + swiftinterface
         working-directory: ep01/Ep01Verify
@@ -44,5 +48,6 @@ jobs:
           path: |
             ${{ runner.temp }}/artifacts/*
             ep01/recordings/*
+            ep01/showcase/*
             ep01/Ep01Verify/availability-artifacts/**
           if-no-files-found: error
