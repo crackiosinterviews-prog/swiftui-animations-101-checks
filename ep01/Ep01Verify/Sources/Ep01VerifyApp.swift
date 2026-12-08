@@ -74,11 +74,11 @@ struct RootView: View {
 
 struct ScopedRecordingView<Content: View>: View {
     let title: String
-    @ViewBuilder var content: Content
+    @ViewBuilder let content: () -> Content
     var body: some View {
         VStack {
             Text(title).font(.caption).padding(.top, 8)
-            content
+            content()
             Spacer()
         }
     }

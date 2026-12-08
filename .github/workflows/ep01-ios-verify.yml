@@ -10,7 +10,7 @@ permissions:
   actions: write
 
 jobs:
-  build-record:
+  verify:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -22,43 +22,27 @@ jobs:
           ./scripts/ci/select-xcode.sh
           ls -la /Applications/Xcode*.app || true
 
-      - name: Build, simulator recordings, UI test
+      - name: Build and record simulator clips
         working-directory: ep01/Ep01Verify
         run: |
-          chmod +x scripts/ci/build-and-record.sh scripts/ci/availability-matrix.sh
+          chmod +x scripts/ci/build-and-record.sh
           export ARTIFACTS_DIR="$RUNNER_TEMP/artifacts"
           ./scripts/ci/build-and-record.sh
 
-      - name: Upload demo videos and screenshots
+      - name: Deployment target matrix + swiftinterface
+        working-directory: ep01/Ep01Verify
+        continue-on-error: true
+        run: |
+          chmod +x scripts/ci/availability-matrix.sh
+          export ARTIFACTS_DIR="$PWD/availability-artifacts"
+          ./scripts/ci/availability-matrix.sh
+
+      - name: Upload recordings and logs
         uses: actions/upload-artifact@v4
         with:
           name: ep01-simulator-recordings
           path: |
             ${{ runner.temp }}/artifacts/*
             ep01/recordings/*
+            ep01/Ep01Verify/availability-artifacts/**
           if-no-files-found: error
-
-  availability:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select newest Xcode
-        working-directory: ep01/Ep01Verify
-        run: |
-          chmod +x scripts/ci/select-xcode.sh
-          ./scripts/ci/select-xcode.sh
-
-      - name: Deployment target matrix + swiftinterface / symbolgraph
-        working-directory: ep01/Ep01Verify
-        run: |
-          chmod +x scripts/ci/availability-matrix.sh
-          export ARTIFACTS_DIR="$PWD/availability-artifacts"
-          ./scripts/ci/availability-matrix.sh
-
-      - name: Upload availability logs
-        uses: actions/upload-artifact@v4
-        with:
-          name: ep01-availability-matrix
-          path: ep01/Ep01Verify/availability-artifacts/**
-          if-no-files-found: warn

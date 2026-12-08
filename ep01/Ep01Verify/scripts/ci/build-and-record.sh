@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-REPO_ROOT="$(cd "$ROOT/../.." && pwd)"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
 RECORDINGS_REPO="$REPO_ROOT/ep01/recordings"
 
 echo "== Install XcodeGen if needed =="
