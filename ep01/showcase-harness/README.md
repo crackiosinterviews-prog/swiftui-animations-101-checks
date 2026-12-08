@@ -14,10 +14,11 @@ SceneKit-free infrastructure for **premium simulator reels**. Verification clips
 
 | Flag | Meaning |
 |------|---------|
-| `-Showcase <id>` | Scene to display (`two_lane`, `gotcha`, `uikit` for Ep 1) |
-| `-ShowcaseHold <sec>` | Still hold before first toggle and between cycles (default `1`) |
-| `-ShowcaseReps <n>` | Interaction repetitions (default `3`) |
-| `-ShowcaseCycle <sec>` | Seconds between pulse starts (default `4`) |
+| `-Showcase <id>` | Scene (`two_lane`, `gotcha`, `uikit`, `explicit_vs_implicit` for Ep 1) |
+| `-ShowcaseAuto` | Enable `ShowcaseDirector` auto-flip during recording |
+| `-ShowcaseHold <sec>` | Hold before first toggle (default `1`) |
+| `-ShowcaseReps <n>` | Pulse count (default `4`) |
+| `-ShowcaseCycle <sec>` | Seconds between pulses (default `2.5`) |
 
 ## Record locally (macOS)
 

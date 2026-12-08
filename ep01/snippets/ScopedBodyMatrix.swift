@@ -328,7 +328,7 @@ struct MatrixRecordingView: View {
             VStack {
                 cellView
                     .frame(maxWidth: .infinity, minHeight: 220)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 32)
                     .padding(.vertical, 16)
             }
         }
@@ -419,15 +419,15 @@ private struct LeakMatrixRecordingCell: View {
         VStack(spacing: 16) {
             Text(which.rawValue).font(.caption.monospaced())
             ZStack {
-                Color.clear.frame(maxWidth: .infinity, minHeight: 120)
+                Color.clear.frame(maxWidth: .infinity, minHeight: 148)
                 switch which {
                 case .t11:
                     Circle().fill(.orange).frame(width: 44, height: 44)
-                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 56 : -56)
+                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 52 : -52)
                         .animation(.bouncy, value: isOn)
                 case .t11b:
                     Circle().fill(.green).frame(width: 44, height: 44)
-                        .offset(x: isOn ? 56 : -56).animation(.bouncy, value: isOn)
+                        .offset(x: isOn ? 52 : -52).animation(.bouncy, value: isOn)
                         .scaleEffect(big ? 1.6 : 1)
                 case .t11c:
                     Circle().fill(.blue).frame(width: 44, height: 44)
@@ -461,7 +461,7 @@ private struct ValueMatrixRecordingCell: View {
         VStack(spacing: 16) {
             Text(which.rawValue).font(.caption.monospaced())
             ZStack {
-                Color.clear.frame(maxWidth: .infinity, minHeight: 120)
+                Color.clear.frame(maxWidth: .infinity, minHeight: 148)
                 switch which {
                 case .t12a:
                     Circle().fill(.orange).frame(width: 44, height: 44)

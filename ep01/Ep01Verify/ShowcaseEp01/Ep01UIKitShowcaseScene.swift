@@ -3,141 +3,168 @@ import UIKit
 
 struct Ep01UIKitShowcaseScene: ShowcaseScene {
     static let sceneID = "uikit"
-    static let title = "UIKit springDuration + SwiftUI match"
+    static let title = "UIKit vs SwiftUI spring"
+
+    @State private var springMoved = false
+    @State private var snapMoved = false
 
     var body: some View {
         ShowcaseSceneShell(
-            codeLabel: "UIView.animate(springDuration: 0.5, bounce: 0.3)",
-            subtitle: "Same motion as SwiftUI lane · transform translate + scale"
+            codeLabel: "springDuration 0.5 · bounce 0.3",
+            subtitle: "60pt dot · matched card size"
         ) {
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("SwiftUI")
-                        .font(ShowcaseTheme.mono(12))
-                        .foregroundStyle(ShowcaseTheme.accent)
-                    SwiftUIMatchLane()
+            VStack(spacing: 14) {
+                HStack(alignment: .top, spacing: 10) {
+                    springColumn(title: "UIKit") {
+                        UIKitSpringMatchLane(moved: springMoved)
+                    }
+                    springColumn(title: "SwiftUI") {
+                        SwiftUISpringMatchLane(moved: springMoved)
+                    }
                 }
-                .frame(maxWidth: .infinity)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("UIKit")
-                        .font(ShowcaseTheme.mono(12))
-                        .foregroundStyle(ShowcaseTheme.accentSecondary)
-                    UIKitMatchLane()
-                        .frame(height: 200)
+                    Text("Outside the block")
+                        .font(ShowcaseTheme.rounded(17, weight: .semibold))
+                        .foregroundStyle(ShowcaseTheme.labelPrimary)
+                    UIKitSnapOnlyLane(moved: snapMoved)
                 }
-                .frame(maxWidth: .infinity)
             }
+            .overlay {
+                ShowcaseDirector {
+                    withAnimation(Ep01AnimationConstants.reelSpring) {
+                        springMoved.toggle()
+                    }
+                    snapMoved.toggle()
+                }
+            }
+        }
+    }
+
+    private func springColumn<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(ShowcaseTheme.rounded(16, weight: .bold))
+                .foregroundStyle(ShowcaseTheme.labelPrimary)
+            content()
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct SwiftUISpringMatchLane: View {
+    let moved: Bool
+
+    var body: some View {
+        ShowcaseMotionCard {
+            Circle()
+                .fill(ShowcaseTheme.accent)
+                .frame(width: Ep01AnimationConstants.matchDotSize, height: Ep01AnimationConstants.matchDotSize)
+                .scaleEffect(moved ? Ep01AnimationConstants.matchScaleOn : 1)
+                .offset(x: moved ? Ep01AnimationConstants.matchTravelX : -Ep01AnimationConstants.matchTravelX)
         }
     }
 }
 
-private struct SwiftUIMatchLane: View {
-    @State private var moved = false
+private struct UIKitSpringMatchLane: UIViewRepresentable {
+    let moved: Bool
+
+    func makeUIView(context: Context) -> ShowcaseMotionCardView {
+        ShowcaseMotionCardView()
+    }
+
+    func updateUIView(_ uiView: ShowcaseMotionCardView, context: Context) {
+        if context.coordinator.lastMoved == nil {
+            context.coordinator.lastMoved = moved
+            uiView.setMoved(moved, animated: false)
+            return
+        }
+        guard context.coordinator.lastMoved != moved else { return }
+        context.coordinator.lastMoved = moved
+        uiView.setMoved(moved, animated: true)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var lastMoved: Bool?
+    }
+}
+
+private struct UIKitSnapOnlyLane: UIViewRepresentable {
+    let moved: Bool
+
+    func makeUIView(context: Context) -> ShowcaseMotionCardView {
+        ShowcaseMotionCardView()
+    }
+
+    func updateUIView(_ uiView: ShowcaseMotionCardView, context: Context) {
+        uiView.setMoved(moved, animated: false)
+    }
+}
+
+private final class ShowcaseMotionCardView: UIView {
+    let dot = UIView()
+    private(set) var moved = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = UIColor(white: 0.12, alpha: 1)
+        layer.cornerRadius = 24
+        dot.backgroundColor = UIColor(red: 0.35, green: 0.78, blue: 1, alpha: 1)
+        dot.layer.cornerRadius = Ep01AnimationConstants.matchDotSize / 2
+        dot.bounds = CGRect(
+            x: 0, y: 0,
+            width: Ep01AnimationConstants.matchDotSize,
+            height: Ep01AnimationConstants.matchDotSize
+        )
+        addSubview(dot)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutDot(moved: moved)
+    }
+
+    func setMoved(_ moved: Bool, animated: Bool) {
+        guard self.moved != moved || animated else {
+            layoutDot(moved: moved)
+            return
+        }
+        self.moved = moved
+        if animated {
+            UIView.animate(springDuration: 0.5, bounce: 0.3) {
+                self.layoutDot(moved: moved)
+            }
+        } else {
+            layoutDot(moved: moved)
+        }
+    }
+
+    private func layoutDot(moved: Bool) {
+        let midY = bounds.midY
+        let centerX = bounds.midX
+        dot.center = CGPoint(x: centerX, y: midY)
+        dot.transform = moved
+            ? CGAffineTransform(
+                translationX: Ep01AnimationConstants.matchTravelX,
+                y: 0
+            ).scaledBy(x: Ep01AnimationConstants.matchScaleOn, y: Ep01AnimationConstants.matchScaleOn)
+            : .identity
+    }
+}
+
+private struct ShowcaseMotionCard<Content: View>: View {
+    @ViewBuilder var content: Content
 
     var body: some View {
         ShowcaseTheme.cardChrome {
-            Circle()
-                .fill(ShowcaseTheme.accent)
-                .frame(width: 52, height: 52)
-                .scaleEffect(moved ? 1.6 : 1)
-                .offset(x: moved ? 56 : -56)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
-                .overlay {
-                    ShowcaseDirector {
-                        withAnimation(Ep01AnimationConstants.reelSpring) {
-                            moved.toggle()
-                        }
-                    }
-                }
-        }
-    }
-}
-
-private struct UIKitMatchLane: UIViewRepresentable {
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.backgroundColor = .clear
-        let card = UIView()
-        card.backgroundColor = UIColor(white: 0.12, alpha: 1)
-        card.layer.cornerRadius = 24
-        card.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(card)
-
-        let controller = ShowcaseDotViewController()
-        controller.view.backgroundColor = .clear
-        context.coordinator.controller = controller
-        controller.attach(in: card)
-
-        NSLayoutConstraint.activate([
-            card.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            card.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            card.topAnchor.constraint(equalTo: container.topAnchor),
-            card.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-        ])
-        context.coordinator.startDirector()
-        return container
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) {}
-
-    final class Coordinator {
-        var controller: ShowcaseDotViewController?
-        private var pulseCount = 0
-
-        func startDirector() {
-            let hold = ShowcaseLaunch.holdSeconds
-            let cycle = ShowcaseLaunch.cycleSeconds
-            let reps = ShowcaseLaunch.repetitions
-            DispatchQueue.main.asyncAfter(deadline: .now() + hold) {
-                self.schedulePulse(reps: reps, cycle: cycle)
+            ZStack {
+                Color.clear.frame(maxWidth: .infinity, minHeight: Ep01AnimationConstants.matchCardMinHeight)
+                content
             }
         }
-
-        private func schedulePulse(reps: Int, cycle: TimeInterval) {
-            guard pulseCount < reps else { return }
-            controller?.modernSpring()
-            pulseCount += 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + cycle) {
-                self.schedulePulse(reps: reps, cycle: cycle)
-            }
-        }
-    }
-}
-
-/// Subclass of verified `DotViewController` — same `modernSpring()` / `layoutDot`.
-final class ShowcaseDotViewController: DotViewController {
-    func attach(in card: UIView) {
-        loadViewIfNeeded()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(view)
-        NSLayoutConstraint.activate([
-            view.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            view.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            view.topAnchor.constraint(equalTo: card.topAnchor),
-            view.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-        ])
-        dot.backgroundColor = UIColor(red: 0.35, green: 0.78, blue: 1, alpha: 1)
-        view.setNeedsLayout()
-        view.layoutIfNeeded()
-        layoutDotForCard(atMoved: false)
-    }
-
-    func layoutDotForCard(atMoved moved: Bool) {
-        let midX = view.bounds.midX
-        let midY = view.bounds.midY
-        dot.center = CGPoint(x: midX, y: midY)
-        dot.transform = moved
-            ? CGAffineTransform(translationX: 56, y: 0).scaledBy(x: 1.6, y: 1.6)
-            : .identity
-    }
-
-    override func modernSpring() {
-        moved.toggle()
-        UIView.animate(springDuration: 0.5, bounce: 0.3) {
-            self.layoutDotForCard(atMoved: self.moved)
-        }
+        .frame(maxWidth: .infinity)
     }
 }

@@ -69,32 +69,44 @@ BUNDLE_ID=com.swiftuianimations101.Ep01Showcase
 xcrun simctl install "$UDID" "$APP"
 
 HOLD="${SHOWCASE_HOLD:-1}"
-REPS="${SHOWCASE_REPS:-3}"
-CYCLE="${SHOWCASE_CYCLE:-4}"
-# Record length: hold + reps * cycle + tail hold
+REPS="${SHOWCASE_REPS:-4}"
+CYCLE="${SHOWCASE_CYCLE:-2.5}"
 DURATION=$(python3 -c "import math; h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); print(int(math.ceil(h + r*c + h + 2)))")
+
+record_video_sigint() {
+  local duration_sec="$1"
+  local video="$2"
+  local record_args=(recordVideo --codec=h264 --force)
+  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
+    record_args+=(--rate=60)
+  fi
+  xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
+  local rec_pid=$!
+  sleep "$duration_sec"
+  kill -INT "$rec_pid" 2>/dev/null || true
+  wait "$rec_pid" 2>/dev/null || true
+  sleep 0.5
+}
 
 record_scene() {
   local scene="$1"
   local base="$2"
   local mov="$OUT/${base}.mov"
   local png="$OUT/${base}.png"
-  echo "== Showcase $scene (${DURATION}s) =="
+  echo "== Showcase $scene (${DURATION}s @ 60fps) =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -- \
-    -Showcase "$scene" -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE" >/dev/null 2>&1 &
-  sleep 0.5
-  local args=(recordVideo --codec=h264 --force)
-  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
-    args+=(--rate=60)
-  fi
-  perl -e 'alarm shift @ARGV; exec @ARGV' "${DURATION%%.*}" xcrun simctl io "$UDID" "${args[@]}" "$mov" || true
+    -Showcase "$scene" -ShowcaseAuto \
+    -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE" >/dev/null 2>&1 &
+  sleep 1
+  record_video_sigint "$DURATION" "$mov"
   xcrun simctl io "$UDID" screenshot "$png" || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+  sleep 1
 }
 
-SCENES=(two_lane gotcha uikit)
+SCENES=(two_lane gotcha uikit explicit_vs_implicit)
 for s in "${SCENES[@]}"; do
   record_scene "$s" "showcase_${s}"
 done

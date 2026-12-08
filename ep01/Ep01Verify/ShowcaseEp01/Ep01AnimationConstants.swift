@@ -8,4 +8,10 @@ enum Ep01AnimationConstants {
     static let heartOffsetY: CGFloat = -10
     static let gotchaScaleOn: CGFloat = 1.6
     static let gotchaOffsetX: CGFloat = 72
+
+    /// UIKit / SwiftUI showcase lanes (kept inside card safe area).
+    static let matchDotSize: CGFloat = 60
+    static let matchTravelX: CGFloat = 36
+    static let matchScaleOn: CGFloat = 1.6
+    static let matchCardMinHeight: CGFloat = 100
 }

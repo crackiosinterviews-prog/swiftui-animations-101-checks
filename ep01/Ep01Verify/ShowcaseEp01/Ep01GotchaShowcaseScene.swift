@@ -1,119 +1,71 @@
 import SwiftUI
 
+/// T11 / T11b / T11c from `ScopedBodyMatrix` — plain toggle, no `withAnimation`.
 struct Ep01GotchaShowcaseScene: ShowcaseScene {
     static let sceneID = "gotcha"
-    static let title = "Leaky vs scoped animation(body:)"
+    static let title = "Modifier order vs scoped body"
 
-    var body: some View {
-        ShowcaseSceneShell(
-            codeLabel: ".animation(value:)  vs  .animation { } + withAnimation",
-            subtitle: "Both toggle scale + offset in one update"
-        ) {
-            HStack(alignment: .top, spacing: 14) {
-                gotchaColumn(
-                    title: "Leaky",
-                    caption: "scale inherits spring",
-                    tint: ShowcaseTheme.accentSecondary,
-                    content: LeakyPillLane()
-                )
-                gotchaColumn(
-                    title: "Scoped",
-                    caption: "scale snaps · offset springs",
-                    tint: ShowcaseTheme.accent,
-                    content: ScopedPillLane()
-                )
-            }
-        }
-    }
-
-    private func gotchaColumn<Content: View>(
-        title: String,
-        caption: String,
-        tint: Color,
-        content: Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(ShowcaseTheme.rounded(16, weight: .bold))
-                .foregroundStyle(tint)
-            Text(caption)
-                .font(ShowcaseTheme.mono(11))
-                .foregroundStyle(ShowcaseTheme.labelSecondary)
-            content
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// Mirrors `LeakyDot` — `.animation(.bouncy, value: isOn)` below scale.
-private struct LeakyPillLane: View {
     @State private var isOn = false
     @State private var big = false
 
     var body: some View {
-        GotchaPill(isOn: isOn, big: big, tint: ShowcaseTheme.accentSecondary)
-            .scaleEffect(big ? Ep01AnimationConstants.gotchaScaleOn : 1)
-            .offset(x: isOn ? Ep01AnimationConstants.gotchaOffsetX : 0)
-            .animation(Ep01AnimationConstants.gotchaSpring, value: isOn)
+        ShowcaseSceneShell(
+            codeLabel: ".animation(.bouncy, value:)  ·  animation { }",
+            subtitle: "Plain @State toggle — both flags flip together"
+        ) {
+            VStack(spacing: 14) {
+                leakLane(
+                    caption: "Above .animation: animates too",
+                    color: .orange
+                ) {
+                    Circle().fill(.orange).frame(width: 44, height: 44)
+                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 60 : -60)
+                        .animation(.bouncy, value: isOn)
+                }
+                leakLane(
+                    caption: "Below .animation: scale snaps",
+                    color: .green
+                ) {
+                    Circle().fill(.green).frame(width: 44, height: 44)
+                        .offset(x: isOn ? 60 : -60).animation(.bouncy, value: isOn)
+                        .scaleEffect(big ? 1.6 : 1)
+                }
+                leakLane(
+                    caption: "body: opacity animates",
+                    color: .blue
+                ) {
+                    Circle().fill(.blue).frame(width: 44, height: 44)
+                        .scaleEffect(big ? 1.6 : 1)
+                        .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.2) }
+                }
+            }
             .overlay {
                 ShowcaseDirector {
                     isOn.toggle()
                     big.toggle()
                 }
             }
+        }
     }
-}
 
-/// Mirrors corrected `ScopedDot` — `withAnimation` + `animation { offset }`.
-private struct ScopedPillLane: View {
-    @State private var isOn = false
-    @State private var big = false
-
-    var body: some View {
-        GotchaPill(isOn: isOn, big: big, tint: ShowcaseTheme.accent)
-            .scaleEffect(big ? Ep01AnimationConstants.gotchaScaleOn : 1)
-            .animation(Ep01AnimationConstants.gotchaSpring) {
-                $0.offset(x: isOn ? Ep01AnimationConstants.gotchaOffsetX : 0)
-            }
-            .overlay {
-                ShowcaseDirector {
-                    withAnimation(Ep01AnimationConstants.gotchaSpring) {
-                        isOn.toggle()
-                        big.toggle()
-                    }
+    private func leakLane<C: View>(
+        caption: String,
+        color: Color,
+        @ViewBuilder dot: () -> C
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(caption)
+                .font(ShowcaseTheme.rounded(17, weight: .semibold))
+                .foregroundStyle(ShowcaseTheme.labelPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            ShowcaseTheme.cardChrome {
+                ZStack {
+                    Color.clear.frame(maxWidth: .infinity, minHeight: 88)
+                    dot()
                 }
-            }
-    }
-}
-
-private struct GotchaPill: View {
-    let isOn: Bool
-    let big: Bool
-    let tint: Color
-
-    var body: some View {
-        ShowcaseTheme.cardChrome {
-            VStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(tint.opacity(0.25))
-                    .frame(height: 52)
-                    .overlay {
-                        HStack {
-                            Circle()
-                                .fill(tint)
-                                .frame(width: 36, height: 36)
-                                .overlay {
-                                    Image(systemName: "bolt.fill")
-                                        .foregroundStyle(.white)
-                                }
-                            Spacer()
-                        }
-                        .padding(.horizontal, 10)
-                    }
-                Text(big ? "BOOST" : "idle")
-                    .font(ShowcaseTheme.mono(12))
-                    .foregroundStyle(ShowcaseTheme.labelSecondary)
+                .frame(maxWidth: .infinity)
             }
         }
+        .frame(maxWidth: .infinity)
     }
 }

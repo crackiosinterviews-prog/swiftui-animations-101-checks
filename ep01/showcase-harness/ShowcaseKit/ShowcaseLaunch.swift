@@ -15,13 +15,18 @@ public enum ShowcaseLaunch {
     }
 
     public static var repetitions: Int {
-        let v = readInt(flag: "-ShowcaseReps", default: 3)
+        let v = readInt(flag: "-ShowcaseReps", default: 4)
         return max(1, v)
     }
 
     /// Time from start of one interaction to the next (hold + animation window + hold).
     public static var cycleSeconds: TimeInterval {
-        readDouble(flag: "-ShowcaseCycle", default: 4.0)
+        readDouble(flag: "-ShowcaseCycle", default: 2.5)
+    }
+
+    /// When set, scene shells drive flips via `ShowcaseDirector` (recording scripts pass this).
+    public static var autoFlip: Bool {
+        ProcessInfo.processInfo.arguments.contains("-ShowcaseAuto")
     }
 
     private static func readDouble(flag: String, default defaultValue: TimeInterval) -> TimeInterval {
