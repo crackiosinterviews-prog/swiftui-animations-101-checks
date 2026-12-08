@@ -20,12 +20,9 @@ struct RootView: View {
         }
     }
 
-    @ViewBuilder
     private var mainMenu: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack { menuList }
-        } else {
-            NavigationView { menuList }
+        NavigationStack {
+            menuList
         }
     }
 
