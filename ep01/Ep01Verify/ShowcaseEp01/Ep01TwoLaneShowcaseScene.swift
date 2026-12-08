@@ -8,7 +8,8 @@ struct Ep01TwoLaneShowcaseScene: ShowcaseScene {
     var body: some View {
         ShowcaseSceneShell(
             codeLabel: "withAnimation  ·  .animation(value:)",
-            subtitle: "One card layout · same spring(duration: 0.5, bounce: 0.3)"
+            subtitle: "One card layout · same spring(duration: 0.5, bounce: 0.3)",
+            stageLayout: .centeredHero(scale: 1.28)
         ) {
             VStack(spacing: 18) {
                 laneLabel("withAnimation { … }", accent: ShowcaseTheme.accent)

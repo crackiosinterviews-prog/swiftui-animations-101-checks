@@ -49,21 +49,29 @@ public struct ShowcaseDirector: View {
     }
 }
 
+public enum ShowcaseStageLayout {
+    case standard
+    case centeredHero(scale: CGFloat = 1.28)
+}
+
 public struct ShowcaseSceneShell<Content: View>: View {
     let codeLabel: String
     let codeLabelSize: CGFloat
     let subtitle: String
+    let stageLayout: ShowcaseStageLayout
     @ViewBuilder var content: Content
 
     public init(
         codeLabel: String,
         codeLabelSize: CGFloat = 15,
         subtitle: String,
+        stageLayout: ShowcaseStageLayout = .standard,
         @ViewBuilder content: () -> Content
     ) {
         self.codeLabel = codeLabel
         self.codeLabelSize = codeLabelSize
         self.subtitle = subtitle
+        self.stageLayout = stageLayout
         self.content = content()
     }
 
@@ -85,12 +93,26 @@ public struct ShowcaseSceneShell<Content: View>: View {
                     }
                 }
                 .padding(.horizontal, 4)
-                content
-                Spacer(minLength: 0)
+                stageContent
             }
             .padding(.horizontal, 24)
             .padding(.top, 28)
             .padding(.bottom, 36)
+        }
+    }
+
+    @ViewBuilder
+    private var stageContent: some View {
+        switch stageLayout {
+        case .standard:
+            content
+            Spacer(minLength: 0)
+        case .centeredHero(let scale):
+            Spacer(minLength: 0)
+            content
+                .scaleEffect(scale)
+                .frame(maxWidth: .infinity)
+            Spacer(minLength: 0)
         }
     }
 }
@@ -102,15 +124,15 @@ public struct ShowcaseRecordingHairline: View {
     public var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
             let phase = timeline.date.timeIntervalSinceReferenceDate
-            let progress = (sin(phase * 1.4) + 1) / 2
-            GeometryReader { proxy in
-                Capsule()
-                    .fill(ShowcaseTheme.accent.opacity(0.4))
-                    .frame(width: max(24, proxy.size.width * 0.12), height: 1)
-                    .offset(x: (proxy.size.width - max(24, proxy.size.width * 0.12)) * progress)
-            }
-            .frame(height: 2)
+            let on = (sin(phase * 3.1) + 1) / 2 > 0.5
+            Rectangle()
+                .fill(Color.white.opacity(0.03))
+                .frame(width: 1, height: 1)
+                .opacity(on ? 0.03 : 0.02)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(6)
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

@@ -83,16 +83,36 @@ MANIFEST="$MATRIX_DIR/manifest.json"
 echo "[" > "$MANIFEST"
 first=1
 
-# Stop simctl recordVideo cleanly with SIGINT (avoids 0-byte clips / stuck sessions).
-record_video_sigint() {
+HOLD="${MATRIX_HOLD:-1.5}"
+REPS="${MATRIX_REPS:-4}"
+CYCLE="${MATRIX_CYCLE:-3.5}"
+TAIL="${MATRIX_TAIL:-1.5}"
+RECORD_READY_SEC="${MATRIX_RECORD_READY_SEC:-2}"
+DEFAULT_DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
+
+freeze_status_bar() {
+  xcrun simctl status_bar "$UDID" override \
+    --time 9:41 \
+    --batteryState charged \
+    --batteryLevel 100 \
+    --cellularBars 4 \
+    --wifiBars 3 2>/dev/null || true
+}
+
+record_then_launch() {
   local duration_sec="$1"
   local video="$2"
+  shift 2
+  local -a launch_args=("$@")
   local record_args=(recordVideo --codec=h264 --force)
   if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
     record_args+=(--rate=60)
   fi
+  freeze_status_bar
   xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
   local rec_pid=$!
+  sleep "$RECORD_READY_SEC"
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
   sleep "$duration_sec"
   kill -INT "$rec_pid" 2>/dev/null || true
   wait "$rec_pid" 2>/dev/null || true
@@ -104,7 +124,7 @@ record_matrix_cell() {
   local base
   base=$(echo "$cell" | tr '[:upper:]' '[:lower:]')
   local video="$MATRIX_DIR/matrix_${base}.mov"
-  local duration="${MATRIX_RECORD_SEC:-18}"
+  local duration="${MATRIX_RECORD_SEC:-$DEFAULT_DURATION}"
   if [[ "$cell" == "SDK6" ]]; then
     duration=14
   fi
@@ -116,9 +136,7 @@ record_matrix_cell() {
     launch_args+=(-MatrixAppearDelay "${MATRIX_APPEAR_DELAY:-4}")
     duration="${MATRIX_T12C_RECORD_SEC:-16}"
   fi
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
-  sleep 1.5
-  record_video_sigint "$duration" "$video"
+  record_then_launch "$duration" "$video" "${launch_args[@]}"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
 

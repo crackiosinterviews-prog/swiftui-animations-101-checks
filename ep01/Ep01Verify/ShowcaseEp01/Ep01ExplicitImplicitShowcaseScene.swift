@@ -10,7 +10,8 @@ struct Ep01ExplicitImplicitShowcaseScene: ShowcaseScene {
     var body: some View {
         ShowcaseSceneShell(
             codeLabel: "withAnimation(.linear(duration: 2))",
-            subtitle: ".animation(.bouncy, value:) on dot only"
+            subtitle: ".animation(.bouncy, value:) on dot only",
+            stageLayout: .centeredHero(scale: 1.3)
         ) {
             ShowcaseTheme.cardChrome {
                 HStack(spacing: 20) {

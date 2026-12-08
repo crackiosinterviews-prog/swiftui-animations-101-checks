@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// T11 / T11b / T11c from `ScopedBodyMatrix` — plain toggle, no `withAnimation`.
+/// T11 / T11b / T11c — plain toggle, opacity-driven leak demos (see `LeakDotPatterns` in matrix).
 struct Ep01GotchaShowcaseScene: ShowcaseScene {
     static let sceneID = "gotcha"
     static let title = "Modifier order vs scoped body"
@@ -16,22 +16,16 @@ struct Ep01GotchaShowcaseScene: ShowcaseScene {
         ) {
             VStack(spacing: 14) {
                 leakLane(caption: "Above .animation: animates too") {
-                    Circle().fill(.orange).frame(width: 44, height: 44)
-                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 60 : -60)
-                        .animation(.bouncy, value: isOn)
+                    LeakDotPatterns.t11(isOn: isOn, big: big, size: 44)
                 }
                 leakLane(caption: "Below .animation: scale snaps") {
-                    Circle().fill(.green).frame(width: 44, height: 44)
-                        .offset(x: isOn ? 60 : -60).animation(.bouncy, value: isOn)
-                        .scaleEffect(big ? 1.6 : 1, anchor: .center)
+                    LeakDotPatterns.t11b(isOn: isOn, big: big, size: 44)
                 }
                 leakLane(
                     caption: "scale snaps, opacity animates",
                     brightCard: true
                 ) {
-                    Circle().fill(.blue).frame(width: 44, height: 44)
-                        .scaleEffect(big ? 1.6 : 1, anchor: .center)
-                        .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.25) }
+                    LeakDotPatterns.t11c(isOn: isOn, big: big, size: 44)
                 }
             }
             .overlay {

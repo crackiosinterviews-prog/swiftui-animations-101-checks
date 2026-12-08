@@ -206,19 +206,13 @@ struct LeakCells: View {
         Section("T11 leak + fixes") {
             Text("T11 scaleEffect above .animation(value: isOn)")
                 .font(.caption2.monospaced())
-            Circle().fill(.orange).frame(width: 30, height: 30)
-                .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 60 : -60)
-                .animation(.bouncy, value: isOn)
-            Text("T11b move modifier below animation")
+            LeakDotPatterns.t11(isOn: isOn, big: big)
+            Text("T11b scaleEffect below .animation(value: isOn)")
                 .font(.caption2.monospaced())
-            Circle().fill(.green).frame(width: 30, height: 30)
-                .offset(x: isOn ? 60 : -60).animation(.bouncy, value: isOn)
-                .scaleEffect(big ? 1.6 : 1)
+            LeakDotPatterns.t11b(isOn: isOn, big: big)
             Text("T11c body opacity fix")
                 .font(.caption2.monospaced())
-            Circle().fill(.blue).frame(width: 30, height: 30)
-                .scaleEffect(big ? 1.6 : 1)
-                .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.2) }
+            LeakDotPatterns.t11c(isOn: isOn, big: big)
             Button("flip both (plain)") { isOn.toggle(); big.toggle() }
                 .accessibilityIdentifier("flip.leak")
         }
@@ -433,17 +427,11 @@ private struct LeakMatrixRecordingCell: View {
                 Color.clear.frame(maxWidth: .infinity, minHeight: 148)
                 switch which {
                 case .t11:
-                    Circle().fill(.orange).frame(width: 44, height: 44)
-                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 52 : -52)
-                        .animation(.bouncy, value: isOn)
+                    LeakDotPatterns.t11(isOn: isOn, big: big, size: 44)
                 case .t11b:
-                    Circle().fill(.green).frame(width: 44, height: 44)
-                        .offset(x: isOn ? 52 : -52).animation(.bouncy, value: isOn)
-                        .scaleEffect(big ? 1.6 : 1)
+                    LeakDotPatterns.t11b(isOn: isOn, big: big, size: 44)
                 case .t11c:
-                    Circle().fill(.blue).frame(width: 44, height: 44)
-                        .scaleEffect(big ? 1.6 : 1)
-                        .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.2) }
+                    LeakDotPatterns.t11c(isOn: isOn, big: big, size: 44)
                 default:
                     EmptyView()
                 }

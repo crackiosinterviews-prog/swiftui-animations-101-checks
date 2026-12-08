@@ -71,17 +71,33 @@ xcrun simctl install "$UDID" "$APP"
 HOLD="${SHOWCASE_HOLD:-1.5}"
 REPS="${SHOWCASE_REPS:-4}"
 CYCLE="${SHOWCASE_CYCLE:-2.5}"
-DURATION=$(python3 -c "import math; h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); print(int(math.ceil(h + r*c + h + 2)))")
+TAIL="${SHOWCASE_TAIL:-1.5}"
+RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-2}"
+DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
 
-record_video_sigint() {
+freeze_status_bar() {
+  xcrun simctl status_bar "$UDID" override \
+    --time 9:41 \
+    --batteryState charged \
+    --batteryLevel 100 \
+    --cellularBars 4 \
+    --wifiBars 3 2>/dev/null || true
+}
+
+record_then_launch() {
   local duration_sec="$1"
   local video="$2"
+  shift 2
+  local -a launch_args=("$@")
   local record_args=(recordVideo --codec=h264 --force)
   if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
     record_args+=(--rate=60)
   fi
+  freeze_status_bar
   xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
   local rec_pid=$!
+  sleep "$RECORD_READY_SEC"
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
   sleep "$duration_sec"
   kill -INT "$rec_pid" 2>/dev/null || true
   wait "$rec_pid" 2>/dev/null || true
@@ -93,14 +109,12 @@ record_scene() {
   local base="$2"
   local mov="$OUT/${base}.mov"
   local png="$OUT/${base}.png"
-  echo "== Showcase $scene (${DURATION}s @ 60fps) =="
+  echo "== Showcase $scene (${DURATION}s @ 60fps, record-before-launch) =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- \
+  record_then_launch "$DURATION" "$mov" \
     -Showcase "$scene" -ShowcaseAuto \
-    -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE" >/dev/null 2>&1 &
-  sleep 1
-  record_video_sigint "$DURATION" "$mov"
+    -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE"
   xcrun simctl io "$UDID" screenshot "$png" || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
