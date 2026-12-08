@@ -99,7 +99,7 @@ for s in "${SCENES[@]}"; do
   record_scene "$s" "showcase_${s}"
 done
 
-python3 <<'PY' "$OUT" "${SCENES[@]}"
+python3 - "$OUT" "${SCENES[@]}" <<'PY'
 import json, subprocess, sys
 from pathlib import Path
 out = Path(sys.argv[1])
