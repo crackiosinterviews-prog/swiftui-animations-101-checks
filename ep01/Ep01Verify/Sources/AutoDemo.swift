@@ -29,16 +29,6 @@ enum AutoDemo {
     static let interval: TimeInterval = 3.5
 }
 
-enum MatrixLaunch {
-    static var cell: MatrixCellID? { MatrixCellID.fromLaunch() }
-
-    static var autoFlip: Bool {
-        ProcessInfo.processInfo.arguments.contains("-MatrixAuto")
-    }
-
-    static var isRecording: Bool { cell != nil }
-}
-
 private struct AutoDemoPulseModifier: ViewModifier {
     let modes: Set<AutoDemoMode>
     let action: () -> Void
@@ -60,31 +50,5 @@ extension View {
 
     func autoDemoPulse(mode: AutoDemoMode, action: @escaping () -> Void) -> some View {
         autoDemoPulse(modes: [mode], action: action)
-    }
-
-    /// Toggles during `-MatrixCell` + `-MatrixAuto` simulator captures.
-    func matrixAutoFlip(action: @escaping () -> Void) -> some View {
-        modifier(MatrixAutoFlipModifier(action: action))
-    }
-}
-
-private struct MatrixAutoFlipModifier: ViewModifier {
-    let action: () -> Void
-    @State private var timer = Timer.publish(every: AutoDemo.interval, on: .main, in: .common).autoconnect()
-    @State private var primed = false
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear {
-                guard MatrixLaunch.autoFlip else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                    primed = true
-                    action()
-                }
-            }
-            .onReceive(timer) { _ in
-                guard MatrixLaunch.autoFlip, primed else { return }
-                action()
-            }
     }
 }
