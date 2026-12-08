@@ -61,13 +61,14 @@ text = Path("project.yml").read_text()
 text = re.sub(r'iOS: "[0-9.]+"', f'iOS: "{dt}.0"', text, count=1)
 Path("project.generated.yml").write_text(text)
 PY
-  xcodegen generate --spec project.generated.yml --project "Ep01Verify-ios${dt}.xcodeproj" 2>&1 | tee -a "$log"
+  rm -rf Ep01Verify.xcodeproj
+  xcodegen generate --spec project.generated.yml --project . 2>&1 | tee -a "$log"
   set +e
   xcodebuild \
-    -project "Ep01Verify-ios${dt}.xcodeproj" \
+    -project Ep01Verify.xcodeproj \
     -scheme Ep01Verify \
     -destination "$DESTINATION" \
-  -derivedDataPath "$ROOT/DerivedData-ios${dt}" \
+    -derivedDataPath "$ROOT/DerivedData-ios${dt}" \
     CODE_SIGNING_ALLOWED=NO \
     IPHONEOS_DEPLOYMENT_TARGET="${dt}.0" \
     build 2>&1 | tee -a "$log"

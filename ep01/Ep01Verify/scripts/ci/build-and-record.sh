@@ -19,7 +19,8 @@ import re
 text = re.sub(r'iOS: "[0-9.]+"', f'iOS: "{dt}"', text, count=1)
 Path("project.generated.yml").write_text(text)
 PY
-xcodegen generate --spec project.generated.yml --project Ep01Verify.xcodeproj
+rm -rf Ep01Verify.xcodeproj
+xcodegen generate --spec project.generated.yml --project .
 
 echo "== Select simulator =="
 DESTINATION=$(python3 <<'PY'
