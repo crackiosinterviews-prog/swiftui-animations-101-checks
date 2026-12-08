@@ -140,7 +140,7 @@ SWIFT
     -sdk "$SDK" \
     -target "arm64-apple-ios${dt}.0-simulator" \
     "$PROBE/Probe.swift" 2>&1 | tee -a "$log"
-  echo "EXIT: $?" | tee -a "$log"
+  echo "EXIT: ${PIPESTATUS[0]}" | tee -a "$log"
   set -e
 }
 
@@ -178,7 +178,7 @@ SWIFT
     -sdk "$SDK" \
     -target arm64-apple-ios13.0-simulator \
     "$GEN/Sources/main.swift" 2>&1 | tee -a "$log"
-  echo "EXIT: $?" | tee -a "$log"
+  echo "EXIT: ${PIPESTATUS[0]}" | tee -a "$log"
   set -e
 }
 
@@ -196,6 +196,8 @@ Path("project.generated.yml").write_text(text)
 PY
   rm -rf Ep01Verify.xcodeproj
   xcodegen generate --spec project.generated.yml --project . 2>&1 | tee -a "$log"
+  local gen_ec=${PIPESTATUS[0]}
+  echo "XCODEGEN_EXIT: $gen_ec" | tee -a "$log"
   set +e
   xcodebuild \
     -project Ep01Verify.xcodeproj \
@@ -205,7 +207,7 @@ PY
     CODE_SIGNING_ALLOWED=NO \
     IPHONEOS_DEPLOYMENT_TARGET="${dt}.0" \
     build 2>&1 | tee -a "$log"
-  echo "EXIT_CODE: $?" | tee -a "$log"
+  echo "EXIT_CODE: ${PIPESTATUS[0]}" | tee -a "$log"
   set -e
 }
 

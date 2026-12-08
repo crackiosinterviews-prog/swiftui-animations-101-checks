@@ -83,21 +83,40 @@ MANIFEST="$MATRIX_DIR/manifest.json"
 echo "[" > "$MANIFEST"
 first=1
 
+# Stop simctl recordVideo cleanly with SIGINT (avoids 0-byte clips / stuck sessions).
+record_video_sigint() {
+  local duration_sec="$1"
+  local video="$2"
+  local record_args=(recordVideo --codec=h264 --force)
+  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
+    record_args+=(--rate=60)
+  fi
+  xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
+  local rec_pid=$!
+  sleep "$duration_sec"
+  kill -INT "$rec_pid" 2>/dev/null || true
+  wait "$rec_pid" 2>/dev/null || true
+  sleep 0.5
+}
+
 record_matrix_cell() {
   local cell="$1"
   local base
   base=$(echo "$cell" | tr '[:upper:]' '[:lower:]')
   local video="$MATRIX_DIR/matrix_${base}.mov"
-  echo "== Matrix $cell -> $video =="
+  local duration="${MATRIX_RECORD_SEC:-18}"
+  if [[ "$cell" == "SDK6" ]]; then
+    duration=14
+  fi
+  if [[ "$cell" == "T12c" ]]; then
+    duration=10
+  fi
+  echo "== Matrix $cell (${duration}s) -> $video =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -- -MatrixCell "$cell" -MatrixAuto >/dev/null 2>&1 &
   sleep 1.5
-  local record_args=(recordVideo --codec=h264 --force)
-  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
-    record_args+=(--rate=60)
-  fi
-  perl -e 'alarm shift @ARGV; exec @ARGV' 18 xcrun simctl io "$UDID" "${record_args[@]}" "$video" || true
+  record_video_sigint "$duration" "$video"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
 
@@ -107,8 +126,8 @@ record_matrix_cell() {
     res=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$video" 2>/dev/null || echo "null")
   fi
   if [[ "$first" -eq 1 ]]; then first=0; else echo "," >> "$MANIFEST"; fi
-  printf '  {"cell":"%s","file":"%s","duration_sec":%s,"resolution":"%s"}' \
-    "$cell" "matrix_${base}.mov" "$dur" "$res" >> "$MANIFEST"
+  printf '  {"cell":"%s","file":"%s","duration_sec":%s,"resolution":"%s","record_sec":%s}' \
+    "$cell" "matrix_${base}.mov" "$dur" "$res" "$duration" >> "$MANIFEST"
 }
 
 for c in "${CELLS[@]}"; do

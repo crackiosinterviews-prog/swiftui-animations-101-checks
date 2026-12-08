@@ -1,4 +1,16 @@
 // Ep 1 SDK TEST MATRIX (v2). Real-SDK observations for animation(_:body:) hypotheses.
+//
+// H1 (plain toggle + `.animation(_:body:)`): built-in offset, transformEffect, padding,
+// and `transaction(_:body:)` **snap**; opacity, scaleEffect, shadow, and custom
+// GeometryEffect (`projectionOffset`) **animate** (bouncy/smooth as configured).
+// T0 control uses `.animation(_, value:)` — offset animates. T5/T10 add root transactions.
+//
+// Per-cell H1 expectation:
+// T0 animate offset (value) | T1 bouncy opacity | T2 bouncy scale | T3 smooth shadow
+// T4 snap offset | T5 root linear 2s vs scoped (discriminate) | T6 bouncy projectionOffset
+// T7a bouncy rotation | T7b snap transformEffect | T7c snap padding | T7d bouncy frame width
+// T8a/T8b snap offset | T9a snap transaction body offset | T9b offset w/ transaction(value:) animates
+// T10 dot bouncy + badge linear 2s | T11–T11c leak fixtures | T12a–T12c value gotchas
 import SwiftUI
 
 enum MatrixLaunch {
@@ -83,6 +95,16 @@ private func matrixDot() -> some View {
     Circle().fill(.orange).frame(width: 44, height: 44)
 }
 
+/// T7a: rotation visible on a non-symmetric shape.
+private func matrixRotatableSquare() -> some View {
+    RoundedRectangle(cornerRadius: 8)
+        .fill(.orange)
+        .frame(width: 44, height: 44)
+        .overlay(alignment: .topLeading) {
+            Circle().fill(.white).frame(width: 10, height: 10).padding(6)
+        }
+}
+
 struct ScopedBodyMatrix: View {
     var body: some View {
         List {
@@ -118,7 +140,7 @@ struct ScopedBodyMatrix: View {
                 matrixDot().animation(.bouncy) { $0.projectionOffset(x: on ? 80 : -80) }
             }
             MatrixCell(id: "T7a body rotationEffect") { on in
-                matrixDot().animation(.bouncy) { $0.rotationEffect(.degrees(on ? 180 : 0)) }
+                matrixRotatableSquare().animation(.bouncy) { $0.rotationEffect(.degrees(on ? 180 : 0)) }
             }
             MatrixCell(id: "T7b body transformEffect") { on in
                 matrixDot().animation(.bouncy) {
@@ -131,8 +153,8 @@ struct ScopedBodyMatrix: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             MatrixCell(id: "T7d body frame width") { on in
-                Circle().fill(.orange).animation(.bouncy) {
-                    $0.frame(width: on ? 88 : 44, height: 44)
+                Capsule().fill(.orange).frame(height: 44).animation(.bouncy) {
+                    $0.frame(width: on ? 88 : 44)
                 }
             }
             MatrixCell(id: "T8a body offset on Text") { on in
@@ -202,6 +224,7 @@ struct ValueGotchaCells: View {
     @State private var x = false
     @State private var y = false
     @State private var badge = Badge(title: "A", count: 0)
+    @State private var renderTick = 0
     @State private var appeared = false
 
     var body: some View {
@@ -216,7 +239,8 @@ struct ValueGotchaCells: View {
             Circle().fill(.green).frame(width: 30, height: 30)
                 .scaleEffect(1 + CGFloat(badge.count) * 0.3)
                 .animation(.bouncy, value: badge)
-            Button("count += 1") { badge.count += 1 }
+                .accessibilityLabel("count-\(badge.count)-tick-\(renderTick)")
+            Button("count += 1") { badge.count += 1; renderTick += 1 }
                 .accessibilityIdentifier("flip.customEq")
             Text("T12c first appearance").font(.caption2.monospaced())
             if appeared {
@@ -303,7 +327,9 @@ struct MatrixRecordingView: View {
         ScrollView {
             VStack {
                 cellView
-                    .padding()
+                    .frame(maxWidth: .infinity, minHeight: 220)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 16)
             }
         }
     }
@@ -330,7 +356,9 @@ struct MatrixRecordingView: View {
         case .t6:
             MatrixCell(id: "T6") { on in matrixDot().animation(.bouncy) { $0.projectionOffset(x: on ? 80 : -80) } }
         case .t7a:
-            MatrixCell(id: "T7a") { on in matrixDot().animation(.bouncy) { $0.rotationEffect(.degrees(on ? 180 : 0)) } }
+            MatrixCell(id: "T7a") { on in
+                matrixRotatableSquare().animation(.bouncy) { $0.rotationEffect(.degrees(on ? 180 : 0)) }
+            }
         case .t7b:
             MatrixCell(id: "T7b") { on in
                 matrixDot().animation(.bouncy) { $0.transformEffect(CGAffineTransform(translationX: on ? 80 : -80, y: 0)) }
@@ -342,7 +370,9 @@ struct MatrixRecordingView: View {
             }
         case .t7d:
             MatrixCell(id: "T7d") { on in
-                Circle().fill(.orange).animation(.bouncy) { $0.frame(width: on ? 88 : 44, height: 44) }
+                Capsule().fill(.orange).frame(height: 44).animation(.bouncy) {
+                    $0.frame(width: on ? 88 : 44)
+                }
             }
         case .t8a:
             MatrixCell(id: "T8a") { on in Text("Hello").animation(.bouncy) { $0.offset(x: on ? 80 : -80) } }
@@ -386,27 +416,32 @@ private struct LeakMatrixRecordingCell: View {
     @State private var big = false
 
     var body: some View {
-        VStack {
+        VStack(spacing: 16) {
             Text(which.rawValue).font(.caption.monospaced())
-            switch which {
-            case .t11:
-                Circle().fill(.orange).frame(width: 44, height: 44)
-                    .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 60 : -60)
-                    .animation(.bouncy, value: isOn)
-            case .t11b:
-                Circle().fill(.green).frame(width: 44, height: 44)
-                    .offset(x: isOn ? 60 : -60).animation(.bouncy, value: isOn)
-                    .scaleEffect(big ? 1.6 : 1)
-            case .t11c:
-                Circle().fill(.blue).frame(width: 44, height: 44)
-                    .scaleEffect(big ? 1.6 : 1)
-                    .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.2) }
-            default:
-                EmptyView()
+            ZStack {
+                Color.clear.frame(maxWidth: .infinity, minHeight: 120)
+                switch which {
+                case .t11:
+                    Circle().fill(.orange).frame(width: 44, height: 44)
+                        .scaleEffect(big ? 1.6 : 1).offset(x: isOn ? 56 : -56)
+                        .animation(.bouncy, value: isOn)
+                case .t11b:
+                    Circle().fill(.green).frame(width: 44, height: 44)
+                        .offset(x: isOn ? 56 : -56).animation(.bouncy, value: isOn)
+                        .scaleEffect(big ? 1.6 : 1)
+                case .t11c:
+                    Circle().fill(.blue).frame(width: 44, height: 44)
+                        .scaleEffect(big ? 1.6 : 1)
+                        .animation(.bouncy) { $0.opacity(isOn ? 1 : 0.2) }
+                default:
+                    EmptyView()
+                }
             }
+            .frame(maxWidth: .infinity)
             Button("flip both") { isOn.toggle(); big.toggle() }
                 .accessibilityIdentifier("flip.\(which.rawValue)")
         }
+        .frame(maxWidth: .infinity)
         .matrixAutoFlip {
             isOn.toggle()
             big.toggle()
@@ -419,35 +454,64 @@ private struct ValueMatrixRecordingCell: View {
     @State private var x = false
     @State private var y = false
     @State private var badge = ValueGotchaCells.Badge(title: "A", count: 0)
-    @State private var appeared = false
+    @State private var renderTick = 0
+    @State private var showAfterDelay = false
 
     var body: some View {
-        VStack {
+        VStack(spacing: 16) {
             Text(which.rawValue).font(.caption.monospaced())
+            ZStack {
+                Color.clear.frame(maxWidth: .infinity, minHeight: 120)
+                switch which {
+                case .t12a:
+                    Circle().fill(.orange).frame(width: 44, height: 44)
+                        .opacity(y ? 1 : 0.2).animation(.bouncy, value: x)
+                case .t12b:
+                    Circle().fill(.green).frame(width: 44, height: 44)
+                        .scaleEffect(1 + CGFloat(badge.count) * 0.3)
+                        .animation(.bouncy, value: badge)
+                        .accessibilityLabel("tick-\(renderTick)")
+                case .t12c:
+                    if showAfterDelay {
+                        Circle().fill(.blue).frame(width: 44, height: 44)
+                            .offset(x: 48)
+                            .animation(.bouncy, value: showAfterDelay)
+                    }
+                default:
+                    EmptyView()
+                }
+            }
+            .frame(maxWidth: .infinity)
             switch which {
             case .t12a:
-                Circle().fill(.orange).frame(width: 44, height: 44).opacity(y ? 1 : 0.2).animation(.bouncy, value: x)
                 Button("flip y") { y.toggle() }.accessibilityIdentifier("flip.T12a")
             case .t12b:
-                Circle().fill(.green).frame(width: 44, height: 44)
-                    .scaleEffect(1 + CGFloat(badge.count) * 0.3).animation(.bouncy, value: badge)
-                Button("count") { badge.count += 1 }.accessibilityIdentifier("flip.T12b")
-            case .t12c:
-                if appeared {
-                    Circle().fill(.blue).frame(width: 44, height: 44).offset(x: 40)
-                        .animation(.bouncy, value: appeared)
+                Button("count") {
+                    badge.count += 1
+                    renderTick += 1
                 }
-                Button("show") { appeared = true }.accessibilityIdentifier("flip.T12c")
+                .accessibilityIdentifier("flip.T12b")
+            case .t12c:
+                EmptyView()
             default:
                 EmptyView()
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onAppear {
+            guard which == .t12c else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                showAfterDelay = true
             }
         }
         .matrixAutoFlip {
             switch which {
             case .t12a: y.toggle()
-            case .t12b: badge.count += 1
+            case .t12b:
+                badge.count += 1
+                renderTick += 1
             case .t12c:
-                if !appeared { appeared = true }
+                break
             default: break
             }
         }
@@ -456,38 +520,49 @@ private struct ValueMatrixRecordingCell: View {
 
 private struct BindingGotchaRecording: View {
     @State private var show = false
+    @State private var useDirectSet = false
     var body: some View {
         VStack(spacing: 12) {
             Text("SDK9 Binding.animation").font(.caption.monospaced())
             Toggle("Show", isOn: $show.animation(.smooth))
             Button("Set directly") { show = true }
+                .accessibilityIdentifier("binding.setDirectly")
             if show { Text("Hello").transition(.opacity) }
         }
-        .matrixAutoFlip { show.toggle() }
+        .matrixAutoFlip {
+            if useDirectSet {
+                if show {
+                    show = false
+                } else {
+                    show = true
+                }
+            } else {
+                withAnimation(.smooth) { show.toggle() }
+            }
+            useDirectSet.toggle()
+        }
     }
 }
 
 struct SdkDefaultAnimationCell: View {
-    @State private var on = false
-    @State private var useDefault = true
+    @State private var onDefault = false
+    @State private var onExplicit = false
     var body: some View {
         HStack(spacing: 32) {
             VStack {
                 Text("withAnimation { }").font(.caption2.monospaced())
-                matrixDot().offset(x: on ? 60 : -60)
+                matrixDot().offset(x: onDefault ? 60 : -60)
             }
             VStack {
                 Text(".spring(0.55,1)").font(.caption2.monospaced())
-                matrixDot().offset(x: on ? 60 : -60)
+                matrixDot().offset(x: onExplicit ? 60 : -60)
             }
         }
         .matrixAutoFlip {
-            if useDefault {
-                withAnimation { on.toggle() }
-            } else {
-                withAnimation(.spring(response: 0.55, dampingFraction: 1)) { on.toggle() }
-            }
-            useDefault.toggle()
+            let nextDefault = !onDefault
+            let nextExplicit = !onExplicit
+            withAnimation { onDefault = nextDefault }
+            withAnimation(.spring(response: 0.55, dampingFraction: 1)) { onExplicit = nextExplicit }
         }
     }
 }
@@ -506,7 +581,9 @@ final class SdkUIKitMatrixViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         dot.backgroundColor = .systemBlue
-        dot.layer.cornerRadius = 22
+        dot.bounds = CGRect(x: 0, y: 0, width: 60, height: 60)
+        dot.frame = dot.bounds
+        dot.layer.cornerRadius = 30
         dot.layer.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         view.addSubview(dot)
         layoutDot(moved: false)
@@ -524,14 +601,13 @@ final class SdkUIKitMatrixViewController: UIViewController {
         ])
 
         guard MatrixLaunch.autoFlip else { return }
-        var pass = 0
-        func schedule() {
-            guard pass < 6 else { return }
-            let snap = pass % 2 == 0
-            pass += 1
-            let delay = pass == 1 ? 1.0 : AutoDemo.interval
+        let flipInterval: TimeInterval = 2.5
+        let flipCount = 6
+        for index in 0..<flipCount {
+            let delay = 1.0 + flipInterval * Double(index)
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 self.moved.toggle()
+                let snap = index % 2 == 0
                 if snap {
                     self.layoutDot(moved: self.moved)
                 } else {
@@ -539,14 +615,12 @@ final class SdkUIKitMatrixViewController: UIViewController {
                         self.layoutDot(moved: self.moved)
                     }
                 }
-                schedule()
             }
         }
-        schedule()
     }
 
     private func layoutDot(moved: Bool) {
-        dot.center = CGPoint(x: 62, y: 200)
+        dot.center = CGPoint(x: 80, y: 200)
         dot.transform = moved
             ? CGAffineTransform(translationX: 120, y: 0).scaledBy(x: 1.6, y: 1.6)
             : .identity
