@@ -1,2 +1,0 @@
-swiftc -typecheck iOS 13
-EXIT: 0

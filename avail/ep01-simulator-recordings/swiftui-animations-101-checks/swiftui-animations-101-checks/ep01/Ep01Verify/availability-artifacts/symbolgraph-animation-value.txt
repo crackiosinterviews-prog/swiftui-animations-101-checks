@@ -1,2 +1,0 @@
---- swift-symbolgraph-extract (minimal probe module) ---
-<unknown>:0: error: '-output-dir' argument '/Users/runner/work/swiftui-animations-101-checks/swiftui-animations-101-checks/ep01/Ep01Verify/availability-artifacts/AnimationValueProbe/symbols' does not exist or is not a directory

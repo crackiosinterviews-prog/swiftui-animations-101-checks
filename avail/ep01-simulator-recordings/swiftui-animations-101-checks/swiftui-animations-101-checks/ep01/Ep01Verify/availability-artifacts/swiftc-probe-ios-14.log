@@ -1,2 +1,0 @@
-swiftc -typecheck iOS 14
-EXIT: 0
