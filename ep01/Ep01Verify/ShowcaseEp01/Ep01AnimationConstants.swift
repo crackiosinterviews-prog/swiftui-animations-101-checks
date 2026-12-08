@@ -9,9 +9,14 @@ enum Ep01AnimationConstants {
     static let gotchaScaleOn: CGFloat = 1.6
     static let gotchaOffsetX: CGFloat = 72
 
-    /// UIKit / SwiftUI showcase lanes (kept inside card safe area).
+    /// UIKit / SwiftUI showcase lanes — shared geometry (centre ± offset, scale on centre).
     static let matchDotSize: CGFloat = 60
-    static let matchTravelX: CGFloat = 36
+    /// Horizontal offset from card centre at rest and when moved (±36 pt).
+    static let matchOffsetFromCenter: CGFloat = 36
     static let matchScaleOn: CGFloat = 1.6
     static let matchCardMinHeight: CGFloat = 100
+
+    static func matchOffsetX(moved: Bool) -> CGFloat {
+        moved ? matchOffsetFromCenter : -matchOffsetFromCenter
+    }
 }

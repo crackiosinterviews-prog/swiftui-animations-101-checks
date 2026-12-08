@@ -58,9 +58,15 @@ private struct SwiftUISpringMatchLane: View {
         ShowcaseMotionCard {
             Circle()
                 .fill(ShowcaseTheme.accent)
-                .frame(width: Ep01AnimationConstants.matchDotSize, height: Ep01AnimationConstants.matchDotSize)
-                .scaleEffect(moved ? Ep01AnimationConstants.matchScaleOn : 1)
-                .offset(x: moved ? Ep01AnimationConstants.matchTravelX : -Ep01AnimationConstants.matchTravelX)
+                .frame(
+                    width: Ep01AnimationConstants.matchDotSize,
+                    height: Ep01AnimationConstants.matchDotSize
+                )
+                .scaleEffect(
+                    moved ? Ep01AnimationConstants.matchScaleOn : 1,
+                    anchor: .center
+                )
+                .offset(x: Ep01AnimationConstants.matchOffsetX(moved: moved))
         }
     }
 }
@@ -111,12 +117,13 @@ private final class ShowcaseMotionCardView: UIView {
         backgroundColor = UIColor(white: 0.12, alpha: 1)
         layer.cornerRadius = 24
         dot.backgroundColor = UIColor(red: 0.35, green: 0.78, blue: 1, alpha: 1)
-        dot.layer.cornerRadius = Ep01AnimationConstants.matchDotSize / 2
         dot.bounds = CGRect(
             x: 0, y: 0,
             width: Ep01AnimationConstants.matchDotSize,
             height: Ep01AnimationConstants.matchDotSize
         )
+        dot.layer.cornerRadius = Ep01AnimationConstants.matchDotSize / 2
+        dot.layer.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         addSubview(dot)
     }
 
@@ -128,10 +135,6 @@ private final class ShowcaseMotionCardView: UIView {
     }
 
     func setMoved(_ moved: Bool, animated: Bool) {
-        guard self.moved != moved || animated else {
-            layoutDot(moved: moved)
-            return
-        }
         self.moved = moved
         if animated {
             UIView.animate(springDuration: 0.5, bounce: 0.3) {
@@ -144,14 +147,10 @@ private final class ShowcaseMotionCardView: UIView {
 
     private func layoutDot(moved: Bool) {
         let midY = bounds.midY
-        let centerX = bounds.midX
-        dot.center = CGPoint(x: centerX, y: midY)
-        dot.transform = moved
-            ? CGAffineTransform(
-                translationX: Ep01AnimationConstants.matchTravelX,
-                y: 0
-            ).scaledBy(x: Ep01AnimationConstants.matchScaleOn, y: Ep01AnimationConstants.matchScaleOn)
-            : .identity
+        let offsetX = Ep01AnimationConstants.matchOffsetX(moved: moved)
+        dot.center = CGPoint(x: bounds.midX + offsetX, y: midY)
+        let scale = moved ? Ep01AnimationConstants.matchScaleOn : 1
+        dot.transform = CGAffineTransform(scaleX: scale, y: scale)
     }
 }
 

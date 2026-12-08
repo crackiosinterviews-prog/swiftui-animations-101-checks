@@ -68,7 +68,7 @@ APP=$(find "$DERIVED" -name 'Ep01Showcase.app' -type d | head -1)
 BUNDLE_ID=com.swiftuianimations101.Ep01Showcase
 xcrun simctl install "$UDID" "$APP"
 
-HOLD="${SHOWCASE_HOLD:-1}"
+HOLD="${SHOWCASE_HOLD:-1.5}"
 REPS="${SHOWCASE_REPS:-4}"
 CYCLE="${SHOWCASE_CYCLE:-2.5}"
 DURATION=$(python3 -c "import math; h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); print(int(math.ceil(h + r*c + h + 2)))")

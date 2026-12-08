@@ -16,7 +16,7 @@ SceneKit-free infrastructure for **premium simulator reels**. Verification clips
 |------|---------|
 | `-Showcase <id>` | Scene (`two_lane`, `gotcha`, `uikit`, `explicit_vs_implicit` for Ep 1) |
 | `-ShowcaseAuto` | Enable `ShowcaseDirector` auto-flip during recording |
-| `-ShowcaseHold <sec>` | Hold before first toggle (default `1`) |
+| `-ShowcaseHold <sec>` | Lead-in hold before first toggle (default `1.5`) |
 | `-ShowcaseReps <n>` | Pulse count (default `4`) |
 | `-ShowcaseCycle <sec>` | Seconds between pulses (default `2.5`) |
 

@@ -51,11 +51,18 @@ public struct ShowcaseDirector: View {
 
 public struct ShowcaseSceneShell<Content: View>: View {
     let codeLabel: String
+    let codeLabelSize: CGFloat
     let subtitle: String
     @ViewBuilder var content: Content
 
-    public init(codeLabel: String, subtitle: String, @ViewBuilder content: () -> Content) {
+    public init(
+        codeLabel: String,
+        codeLabelSize: CGFloat = 15,
+        subtitle: String,
+        @ViewBuilder content: () -> Content
+    ) {
         self.codeLabel = codeLabel
+        self.codeLabelSize = codeLabelSize
         self.subtitle = subtitle
         self.content = content()
     }
@@ -66,11 +73,16 @@ public struct ShowcaseSceneShell<Content: View>: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(codeLabel)
-                        .font(ShowcaseTheme.mono(15))
+                        .font(ShowcaseTheme.mono(codeLabelSize))
                         .foregroundStyle(ShowcaseTheme.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(subtitle)
                         .font(ShowcaseTheme.rounded(15))
                         .foregroundStyle(ShowcaseTheme.labelSecondary)
+                    if ShowcaseLaunch.isActive {
+                        ShowcaseRecordingHairline()
+                    }
                 }
                 .padding(.horizontal, 4)
                 content
@@ -80,5 +92,25 @@ public struct ShowcaseSceneShell<Content: View>: View {
             .padding(.top, 28)
             .padding(.bottom, 36)
         }
+    }
+}
+
+/// Subtle motion so VFR simulator recorders keep emitting frames during lead-in holds.
+public struct ShowcaseRecordingHairline: View {
+    public init() {}
+
+    public var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
+            let phase = timeline.date.timeIntervalSinceReferenceDate
+            let progress = (sin(phase * 1.4) + 1) / 2
+            GeometryReader { proxy in
+                Capsule()
+                    .fill(ShowcaseTheme.accent.opacity(0.4))
+                    .frame(width: max(24, proxy.size.width * 0.12), height: 1)
+                    .offset(x: (proxy.size.width - max(24, proxy.size.width * 0.12)) * progress)
+            }
+            .frame(height: 2)
+        }
+        .accessibilityHidden(true)
     }
 }

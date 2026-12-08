@@ -108,13 +108,15 @@ record_matrix_cell() {
   if [[ "$cell" == "SDK6" ]]; then
     duration=14
   fi
-  if [[ "$cell" == "T12c" ]]; then
-    duration=10
-  fi
   echo "== Matrix $cell (${duration}s) -> $video =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- -MatrixCell "$cell" -MatrixAuto >/dev/null 2>&1 &
+  local launch_args=(-MatrixCell "$cell" -MatrixAuto)
+  if [[ "$cell" == "T12c" ]]; then
+    launch_args+=(-MatrixAppearDelay "${MATRIX_APPEAR_DELAY:-4}")
+    duration="${MATRIX_T12C_RECORD_SEC:-16}"
+  fi
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
   sleep 1.5
   record_video_sigint "$duration" "$video"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true

@@ -11,7 +11,7 @@ public enum ShowcaseLaunch {
     public static var isActive: Bool { sceneID != nil }
 
     public static var holdSeconds: TimeInterval {
-        readDouble(flag: "-ShowcaseHold", default: 1.0)
+        readDouble(flag: "-ShowcaseHold", default: 1.5)
     }
 
     public static var repetitions: Int {

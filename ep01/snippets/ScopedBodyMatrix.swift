@@ -8,7 +8,8 @@
 // Per-cell H1 expectation:
 // T0 animate offset (value) | T1 bouncy opacity | T2 bouncy scale | T3 smooth shadow
 // T4 snap offset | T5 root linear 2s vs scoped (discriminate) | T6 bouncy projectionOffset
-// T7a bouncy rotation | T7b snap transformEffect | T7c snap padding | T7d bouncy frame width
+// T7a bouncy rotation | T7b snap transformEffect | T7c snap padding | T7d snaps (layout)
+// SDK5: default `withAnimation` ~0.5s bounce 0 vs explicit `.spring(0.55,1)` reference lane
 // T8a/T8b snap offset | T9a snap transaction body offset | T9b offset w/ transaction(value:) animates
 // T10 dot bouncy + badge linear 2s | T11–T11c leak fixtures | T12a–T12c value gotchas
 import SwiftUI
@@ -18,6 +19,16 @@ enum MatrixLaunch {
 
     static var autoFlip: Bool {
         ProcessInfo.processInfo.arguments.contains("-MatrixAuto")
+    }
+
+    /// Seconds before matrix recording inserts delayed views (T12c first appearance).
+    static var appearDelaySeconds: TimeInterval {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-MatrixAppearDelay"), i + 1 < args.count,
+           let value = Double(args[i + 1]) {
+            return value
+        }
+        return 4
     }
 }
 
@@ -500,7 +511,8 @@ private struct ValueMatrixRecordingCell: View {
         .frame(maxWidth: .infinity)
         .onAppear {
             guard which == .t12c else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            let delay = MatrixLaunch.appearDelaySeconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 showAfterDelay = true
             }
         }
@@ -544,6 +556,7 @@ private struct BindingGotchaRecording: View {
     }
 }
 
+/// SDK5: left = default `withAnimation` (system spring ~0.5s, bounce 0); right = explicit damped spring for comparison.
 struct SdkDefaultAnimationCell: View {
     @State private var onDefault = false
     @State private var onExplicit = false
@@ -554,7 +567,7 @@ struct SdkDefaultAnimationCell: View {
                 matrixDot().offset(x: onDefault ? 60 : -60)
             }
             VStack {
-                Text(".spring(0.55,1)").font(.caption2.monospaced())
+                Text("explicit .spring(0.55,1)").font(.caption2.monospaced())
                 matrixDot().offset(x: onExplicit ? 60 : -60)
             }
         }
