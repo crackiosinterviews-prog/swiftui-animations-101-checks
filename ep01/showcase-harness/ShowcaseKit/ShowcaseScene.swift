@@ -34,8 +34,15 @@ public struct ShowcaseDirector: View {
             .onAppear {
                 guard !armed else { return }
                 armed = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + hold) {
-                    pulse(0)
+                let start = {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + hold) {
+                        pulse(0)
+                    }
+                }
+                if ShowcaseRecordingGate.waitForSignal {
+                    ShowcaseRecordingGate.whenGoFileExists(path: ShowcaseRecordingGate.goFilePath, perform: start)
+                } else {
+                    start()
                 }
             }
     }
@@ -76,7 +83,7 @@ public struct ShowcaseSceneShell<Content: View>: View {
     }
 
     public var body: some View {
-        ZStack {
+        ZStack(alignment: .topTrailing) {
             ShowcaseTheme.sceneBackground
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -88,9 +95,6 @@ public struct ShowcaseSceneShell<Content: View>: View {
                     Text(subtitle)
                         .font(ShowcaseTheme.rounded(15))
                         .foregroundStyle(ShowcaseTheme.labelSecondary)
-                    if ShowcaseLaunch.isActive {
-                        ShowcaseRecordingHairline()
-                    }
                 }
                 .padding(.horizontal, 4)
                 stageContent
@@ -98,6 +102,10 @@ public struct ShowcaseSceneShell<Content: View>: View {
             .padding(.horizontal, 24)
             .padding(.top, 28)
             .padding(.bottom, 36)
+            if ShowcaseLaunch.isActive {
+                ShowcaseRecordingHairline()
+                    .padding(4)
+            }
         }
     }
 
@@ -123,14 +131,14 @@ public struct ShowcaseRecordingHairline: View {
 
     public var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
-            let phase = timeline.date.timeIntervalSinceReferenceDate
-            let on = (sin(phase * 3.1) + 1) / 2 > 0.5
+            let tick = Int(timeline.date.timeIntervalSinceReferenceDate * 60.0) % 2 == 0
             Rectangle()
-                .fill(Color.white.opacity(0.03))
+                .fill(
+                    tick
+                        ? Color(red: 0, green: 0, blue: 0)
+                        : Color(red: 1.0 / 255.0, green: 1.0 / 255.0, blue: 1.0 / 255.0)
+                )
                 .frame(width: 1, height: 1)
-                .opacity(on ? 0.03 : 0.02)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(6)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

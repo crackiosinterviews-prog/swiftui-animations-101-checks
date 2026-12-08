@@ -5,6 +5,8 @@ cd "$ROOT"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 OUT="$REPO_ROOT/ep01/showcase"
 mkdir -p "$OUT"
+# shellcheck source=recording-common.sh
+source "$(dirname "$0")/recording-common.sh"
 
 if ! command -v xcodegen >/dev/null; then
   brew install xcodegen
@@ -72,49 +74,23 @@ HOLD="${SHOWCASE_HOLD:-1.5}"
 REPS="${SHOWCASE_REPS:-4}"
 CYCLE="${SHOWCASE_CYCLE:-2.5}"
 TAIL="${SHOWCASE_TAIL:-1.5}"
-RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-2}"
+WARMUP="${SHOWCASE_WARMUP_SEC:-3}"
+RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-1}"
+GO_FILE="${SHOWCASE_RECORD_GO:-/tmp/showcase_record_go}"
 DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
-
-freeze_status_bar() {
-  xcrun simctl status_bar "$UDID" override \
-    --time 9:41 \
-    --batteryState charged \
-    --batteryLevel 100 \
-    --cellularBars 4 \
-    --wifiBars 3 2>/dev/null || true
-}
-
-record_then_launch() {
-  local duration_sec="$1"
-  local video="$2"
-  shift 2
-  local -a launch_args=("$@")
-  local record_args=(recordVideo --codec=h264 --force)
-  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
-    record_args+=(--rate=60)
-  fi
-  freeze_status_bar
-  xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
-  local rec_pid=$!
-  sleep "$RECORD_READY_SEC"
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
-  sleep "$duration_sec"
-  kill -INT "$rec_pid" 2>/dev/null || true
-  wait "$rec_pid" 2>/dev/null || true
-  sleep 0.5
-}
 
 record_scene() {
   local scene="$1"
   local base="$2"
   local mov="$OUT/${base}.mov"
   local png="$OUT/${base}.png"
-  echo "== Showcase $scene (${DURATION}s @ 60fps, record-before-launch) =="
-  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-  sleep 1
-  record_then_launch "$DURATION" "$mov" \
+  echo "== Showcase $scene (${DURATION}s content after go @ 60fps CFR, warmup ${WARMUP}s) =="
+  warm_record_with_go_file \
+    "$UDID" "$BUNDLE_ID" "$DURATION" "$mov" "$GO_FILE" \
+    "$WARMUP" "$RECORD_READY_SEC" \
     -Showcase "$scene" -ShowcaseAuto \
-    -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE"
+    -ShowcaseHold "$HOLD" -ShowcaseReps "$REPS" -ShowcaseCycle "$CYCLE" \
+    -ShowcaseWaitForRecord -ShowcaseRecordGo "$GO_FILE"
   xcrun simctl io "$UDID" screenshot "$png" || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
@@ -139,13 +115,14 @@ for s in scenes:
         try:
             probe = subprocess.check_output([
                 "ffprobe", "-v", "error", "-select_streams", "v:0",
-                "-show_entries", "stream=width,height,duration,r_frame_rate",
+                "-show_entries", "stream=width,height,duration,r_frame_rate,avg_frame_rate",
                 "-of", "json", str(mov)], text=True)
             data = json.loads(probe)["streams"][0]
             entry["width"] = int(data.get("width", 0))
             entry["height"] = int(data.get("height", 0))
             entry["duration_sec"] = float(data.get("duration", 0))
             entry["r_frame_rate"] = data.get("r_frame_rate")
+            entry["avg_frame_rate"] = data.get("avg_frame_rate")
         except Exception as e:
             entry["probe_error"] = str(e)
     manifest["scenes"].append(entry)

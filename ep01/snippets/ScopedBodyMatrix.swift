@@ -21,6 +21,27 @@ enum MatrixLaunch {
         ProcessInfo.processInfo.arguments.contains("-MatrixAuto")
     }
 
+    static var waitForRecord: Bool {
+        ProcessInfo.processInfo.arguments.contains("-MatrixWaitForRecord")
+    }
+
+    static var recordGoPath: String {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-MatrixRecordGo"), i + 1 < args.count {
+            return args[i + 1]
+        }
+        return "/tmp/matrix_record_go"
+    }
+
+    static var holdSeconds: TimeInterval {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-MatrixHold"), i + 1 < args.count,
+           let value = Double(args[i + 1]) {
+            return value
+        }
+        return 1.5
+    }
+
     /// Seconds before matrix recording inserts delayed views (T12c first appearance).
     static var appearDelaySeconds: TimeInterval {
         let args = ProcessInfo.processInfo.arguments
@@ -29,6 +50,17 @@ enum MatrixLaunch {
             return value
         }
         return 4
+    }
+
+    static func whenGoFileExists(path: String, perform: @escaping () -> Void) {
+        func poll() {
+            if FileManager.default.fileExists(atPath: path) {
+                perform()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: poll)
+            }
+        }
+        poll()
     }
 }
 
@@ -48,9 +80,16 @@ private struct MatrixAutoFlipModifier: ViewModifier {
         content
             .onAppear {
                 guard MatrixLaunch.autoFlip else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                    primed = true
-                    action()
+                let arm = {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + MatrixLaunch.holdSeconds) {
+                        primed = true
+                        action()
+                    }
+                }
+                if MatrixLaunch.waitForRecord {
+                    MatrixLaunch.whenGoFileExists(path: MatrixLaunch.recordGoPath, perform: arm)
+                } else {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: arm)
                 }
             }
             .onReceive(timer) { _ in
@@ -325,16 +364,39 @@ enum MatrixCellID: String, CaseIterable {
     var recordingBasename: String { rawValue.lowercased() }
 }
 
+/// 1×1 px alternating 0/0/0 and 1/1/1 so VFR sim recorders keep emitting frames during holds.
+private struct MatrixVFRHairline: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: false)) { timeline in
+            let tick = Int(timeline.date.timeIntervalSinceReferenceDate * 60.0) % 2 == 0
+            Rectangle()
+                .fill(
+                    tick
+                        ? Color(red: 0, green: 0, blue: 0)
+                        : Color(red: 1.0 / 255.0, green: 1.0 / 255.0, blue: 1.0 / 255.0)
+                )
+                .frame(width: 1, height: 1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct MatrixRecordingView: View {
     let cell: MatrixCellID
 
     var body: some View {
-        ScrollView {
-            VStack {
-                cellView
-                    .frame(maxWidth: .infinity, minHeight: 220)
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 16)
+        ZStack(alignment: .topTrailing) {
+            ScrollView {
+                VStack {
+                    cellView
+                        .frame(maxWidth: .infinity, minHeight: 220)
+                        .padding(.horizontal, 32)
+                        .padding(.vertical, 16)
+                }
+            }
+            if MatrixLaunch.autoFlip {
+                MatrixVFRHairline().padding(4)
             }
         }
     }
@@ -604,19 +666,27 @@ final class SdkUIKitMatrixViewController: UIViewController {
         guard MatrixLaunch.autoFlip else { return }
         let flipInterval: TimeInterval = 2.5
         let flipCount = 6
-        for index in 0..<flipCount {
-            let delay = 1.0 + flipInterval * Double(index)
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                self.moved.toggle()
-                let snap = index % 2 == 0
-                if snap {
-                    self.layoutDot(moved: self.moved)
-                } else {
-                    UIView.animate(springDuration: 0.5, bounce: 0.3) {
+        let schedule: () -> Void = { [weak self] in
+            guard let self else { return }
+            for index in 0..<flipCount {
+                let delay = MatrixLaunch.holdSeconds + flipInterval * Double(index)
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    self.moved.toggle()
+                    let snap = index % 2 == 0
+                    if snap {
                         self.layoutDot(moved: self.moved)
+                    } else {
+                        UIView.animate(springDuration: 0.5, bounce: 0.3) {
+                            self.layoutDot(moved: self.moved)
+                        }
                     }
                 }
             }
+        }
+        if MatrixLaunch.waitForRecord {
+            MatrixLaunch.whenGoFileExists(path: MatrixLaunch.recordGoPath, perform: schedule)
+        } else {
+            schedule()
         }
     }
 

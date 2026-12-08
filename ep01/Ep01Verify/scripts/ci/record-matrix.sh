@@ -5,6 +5,8 @@ cd "$ROOT"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 MATRIX_DIR="$REPO_ROOT/ep01/recordings/matrix"
 mkdir -p "$MATRIX_DIR"
+# shellcheck source=recording-common.sh
+source "$(dirname "$0")/recording-common.sh"
 
 if ! command -v xcodegen >/dev/null; then
   brew install xcodegen
@@ -87,37 +89,10 @@ HOLD="${MATRIX_HOLD:-1.5}"
 REPS="${MATRIX_REPS:-4}"
 CYCLE="${MATRIX_CYCLE:-3.5}"
 TAIL="${MATRIX_TAIL:-1.5}"
-RECORD_READY_SEC="${MATRIX_RECORD_READY_SEC:-2}"
+WARMUP="${MATRIX_WARMUP_SEC:-3}"
+RECORD_READY_SEC="${MATRIX_RECORD_READY_SEC:-1}"
+GO_FILE="${MATRIX_RECORD_GO:-/tmp/matrix_record_go}"
 DEFAULT_DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
-
-freeze_status_bar() {
-  xcrun simctl status_bar "$UDID" override \
-    --time 9:41 \
-    --batteryState charged \
-    --batteryLevel 100 \
-    --cellularBars 4 \
-    --wifiBars 3 2>/dev/null || true
-}
-
-record_then_launch() {
-  local duration_sec="$1"
-  local video="$2"
-  shift 2
-  local -a launch_args=("$@")
-  local record_args=(recordVideo --codec=h264 --force)
-  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
-    record_args+=(--rate=60)
-  fi
-  freeze_status_bar
-  xcrun simctl io "$UDID" "${record_args[@]}" "$video" &
-  local rec_pid=$!
-  sleep "$RECORD_READY_SEC"
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- "${launch_args[@]}" >/dev/null 2>&1 &
-  sleep "$duration_sec"
-  kill -INT "$rec_pid" 2>/dev/null || true
-  wait "$rec_pid" 2>/dev/null || true
-  sleep 0.5
-}
 
 record_matrix_cell() {
   local cell="$1"
@@ -128,15 +103,16 @@ record_matrix_cell() {
   if [[ "$cell" == "SDK6" ]]; then
     duration=14
   fi
-  echo "== Matrix $cell (${duration}s) -> $video =="
-  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-  sleep 1
-  local launch_args=(-MatrixCell "$cell" -MatrixAuto)
+  echo "== Matrix $cell (${duration}s after go) -> $video =="
+  local launch_args=(-MatrixCell "$cell" -MatrixAuto -MatrixWaitForRecord -MatrixRecordGo "$GO_FILE" -MatrixHold "$HOLD")
   if [[ "$cell" == "T12c" ]]; then
     launch_args+=(-MatrixAppearDelay "${MATRIX_APPEAR_DELAY:-4}")
     duration="${MATRIX_T12C_RECORD_SEC:-16}"
   fi
-  record_then_launch "$duration" "$video" "${launch_args[@]}"
+  warm_record_with_go_file \
+    "$UDID" "$BUNDLE_ID" "$duration" "$video" "$GO_FILE" \
+    "$WARMUP" "$RECORD_READY_SEC" \
+    "${launch_args[@]}"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
 
