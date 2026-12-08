@@ -80,17 +80,6 @@ ARTIFACTS="${ARTIFACTS_DIR:-$ROOT/artifacts}"
 mkdir -p "$ARTIFACTS"
 mkdir -p "$RECORDINGS_REPO"
 
-record_video() {
-  local udid="$1"
-  local outfile="$2"
-  if xcrun simctl io help recordVideo 2>&1 | grep -q 'rate'; then
-    xcrun simctl io "$udid" recordVideo --codec=h264 --rate=60 --force "$outfile" &
-  else
-    xcrun simctl io "$udid" recordVideo --codec=h264 --force "$outfile" &
-  fi
-  echo $!
-}
-
 record_clip() {
   local mode="$1"
   local basename="$2"
@@ -99,16 +88,18 @@ record_clip() {
   echo "== Recording $mode -> $video =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- -AutoDemo "$mode" &
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -- -AutoDemo "$mode" >/dev/null 2>&1 &
   sleep 1.5
-  local rec_pid
-  rec_pid=$(record_video "$UDID" "$video")
-  sleep 14
-  kill -INT "$rec_pid" 2>/dev/null || true
-  wait "$rec_pid" 2>/dev/null || true
+  local record_args=(recordVideo --codec=h264 --force)
+  if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
+    record_args+=(--rate=60)
+  fi
+  # Hard cap so CI never hangs if SIGINT is ignored.
+  perl -e 'alarm shift @ARGV; exec @ARGV' 18 xcrun simctl io "$UDID" "${record_args[@]}" "$video" || true
+  test -s "$video" || echo "WARN: empty/missing recording $video"
   xcrun simctl io "$UDID" screenshot "$shot" || true
-  cp "$video" "$RECORDINGS_REPO/"
-  cp "$shot" "$RECORDINGS_REPO/"
+  cp -f "$video" "$RECORDINGS_REPO/" 2>/dev/null || true
+  cp -f "$shot" "$RECORDINGS_REPO/" 2>/dev/null || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
 }
