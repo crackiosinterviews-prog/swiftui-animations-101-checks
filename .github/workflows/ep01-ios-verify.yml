@@ -12,9 +12,8 @@ permissions:
 
 jobs:
   verify:
-    # macos-26 when available; macos-15 has Xcode 16.x (select-xcode.sh picks newest installed).
-    runs-on: macos-15
-    timeout-minutes: 120
+    runs-on: macos-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
