@@ -30,7 +30,7 @@ struct Ep01GotchaShowcaseScene: ShowcaseScene {
         title: String,
         caption: String,
         tint: Color,
-        @ViewBuilder content: Content
+        content: Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
