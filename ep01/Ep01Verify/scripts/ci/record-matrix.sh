@@ -85,7 +85,8 @@ first=1
 
 record_matrix_cell() {
   local cell="$1"
-  local base="${cell,,}"
+  local base
+  base=$(echo "$cell" | tr '[:upper:]' '[:lower:]')
   local video="$MATRIX_DIR/matrix_${base}.mov"
   echo "== Matrix $cell -> $video =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true

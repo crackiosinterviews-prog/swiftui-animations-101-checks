@@ -493,7 +493,8 @@ final class SdkUIKitMatrixViewController: UIViewController {
             guard pass < 6 else { return }
             let snap = pass % 2 == 0
             pass += 1
-            DispatchQueue.main.asyncAfter(deadline: .now() + pass == 1 ? 1 : AutoDemo.interval) {
+            let delay = pass == 1 ? 1.0 : AutoDemo.interval
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 self.moved.toggle()
                 if snap {
                     self.layoutDot(moved: self.moved)
