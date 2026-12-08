@@ -33,17 +33,42 @@ grep_swiftinterface() {
   local report="$OUT/swiftui-animation-value-availability.txt"
   SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
   echo "SDK: $SDK" | tee "$report"
-  echo "--- grep animation.*value in SwiftUI swiftinterface ---" | tee -a "$report"
-  find "$SDK" -path '*SwiftUI*.swiftinterface' 2>/dev/null | head -5 | while read -r f; do
-    echo "FILE: $f" | tee -a "$report"
-    grep -nE 'func animation.*value|animation\(_:value:\)|@available.*animation' "$f" 2>/dev/null | head -40 | tee -a "$report" || true
+  echo "--- SwiftUI animation(_:value:) from .swiftinterface ---" | tee -a "$report"
+  local candidates=(
+    "$SDK/usr/lib/swift/SwiftUI.swiftmodule/arm64-apple-ios-simulator.swiftinterface"
+    "$SDK/usr/lib/swift/SwiftUI.swiftmodule/x86_64-apple-ios-simulator.swiftinterface"
+  )
+  local found=""
+  for f in "${candidates[@]}"; do
+    if [[ -f "$f" ]]; then
+      found="$f"
+      echo "FILE: $f" | tee -a "$report"
+      grep -n 'animation' "$f" | grep -i 'value' | head -30 | tee -a "$report" || true
+      echo "--- @available context (value overload) ---" | tee -a "$report"
+      grep -n '@available' "$f" | grep -B0 -A0 'animation' | head -20 | tee -a "$report" || true
+      awk '/func animation.*value/{for(i=NR-8;i<=NR+3;i++)if(i>0)print i":"; exit}' "$f" 2>/dev/null | while read -r line; do :; done
+      grep -n 'func animation<V>' "$f" | head -10 | tee -a "$report" || true
+      # Print declaration block around animation(_:value:)
+      python3 - "$f" <<'PY' | tee -a "$report"
+import sys, re
+path = sys.argv[1]
+lines = open(path).read().splitlines()
+for i, ln in enumerate(lines):
+    if re.search(r'func animation.*\bvalue\b', ln):
+        start = max(0, i - 6)
+        end = min(len(lines), i + 4)
+        for j in range(start, end):
+            print(f"{j+1}:{lines[j]}")
+        print('---')
+PY
+    fi
   done
-  # Broader search if narrow failed
-  if ! grep -q 'animation' "$report" 2>/dev/null; then
-    find "$SDK/lib/swift" -name '*.swiftinterface' 2>/dev/null | while read -r f; do
-      if grep -q 'animation.*value:' "$f" 2>/dev/null; then
+  if [[ -z "$found" ]]; then
+    find "$SDK/usr/lib/swift" -name '*.swiftinterface' 2>/dev/null | while read -r f; do
+      if grep -q 'animation.*value' "$f" 2>/dev/null; then
         echo "FILE: $f" | tee -a "$report"
-        grep -n 'animation.*value' "$f" | head -30 | tee -a "$report" || true
+        grep -n 'animation.*value' "$f" | head -20 | tee -a "$report" || true
+        break
       fi
     done
   fi
