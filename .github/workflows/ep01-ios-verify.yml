@@ -11,15 +11,16 @@ permissions:
 
 jobs:
   build-record:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select newest Xcode
+      - name: Select newest Xcode (incl. Xcode 26 if installed)
         working-directory: ep01/Ep01Verify
         run: |
           chmod +x scripts/ci/select-xcode.sh
           ./scripts/ci/select-xcode.sh
+          ls -la /Applications/Xcode*.app || true
 
       - name: Build, simulator recordings, UI test
         working-directory: ep01/Ep01Verify
