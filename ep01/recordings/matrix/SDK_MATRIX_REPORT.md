@@ -12,7 +12,19 @@ Toolchain: see `toolchain.txt` and `manifest.json` in this folder.
 | Slow linear, no overshoot | Root `withAnimation(.linear(duration: 2))` |
 | Instant jump | Snap (no transaction / offset-in-body bug) |
 
-## Per-cell expectations (fill **observed** from clips)
+## Prior verify clips (Xcode 26.3 / iOS 26.2 sim, before full matrix)
+
+These come from `ep01/recordings/ep01_scoped_*.mov`, not the per-cell matrix folder yet:
+
+| Scenario | Observed | vs H1/H2 |
+|----------|----------|----------|
+| Plain toggle + `animation(_:body:)` offset only | **Offset and scale both snap** | Matches **H2** (no incoming transaction → body scoped animation does not run) |
+| `withAnimation(.bouncy)` + same body offset | **Offset bouncy; scale snaps** | Scoped copy applies once a transaction exists |
+| T0-style `.animation(.bouncy, value:)` on offset | **Animates** (control) | Value form unaffected |
+
+After CI matrix clips land, confirm T1–T4 on the **same SDK build** to see whether opacity/scale in body animate while T4 offset snaps (H1) or all body properties snap (H2).
+
+## Per-cell expectations (fill **observed** from matrix clips)
 
 | Cell | Expected | Claims |
 |------|----------|--------|
