@@ -1,6 +1,42 @@
 // Ep 1 SDK TEST MATRIX (v2). Real-SDK observations for animation(_:body:) hypotheses.
 import SwiftUI
 
+enum MatrixLaunch {
+    static var cell: MatrixCellID? { MatrixCellID.fromLaunch() }
+
+    static var autoFlip: Bool {
+        ProcessInfo.processInfo.arguments.contains("-MatrixAuto")
+    }
+}
+
+extension View {
+    /// Toggles during `-MatrixCell` + `-MatrixAuto` simulator captures.
+    func matrixAutoFlip(action: @escaping () -> Void) -> some View {
+        modifier(MatrixAutoFlipModifier(action: action))
+    }
+}
+
+private struct MatrixAutoFlipModifier: ViewModifier {
+    let action: () -> Void
+    @State private var timer = Timer.publish(every: AutoDemo.interval, on: .main, in: .common).autoconnect()
+    @State private var primed = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard MatrixLaunch.autoFlip else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    primed = true
+                    action()
+                }
+            }
+            .onReceive(timer) { _ in
+                guard MatrixLaunch.autoFlip, primed else { return }
+                action()
+            }
+    }
+}
+
 enum Flip { case plain, explicitLinear2s }
 
 struct MatrixCell<Content: View>: View {

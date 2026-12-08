@@ -21,7 +21,9 @@ enum AutoDemo {
         return AutoDemoMode(rawValue: raw)
     }
 
-    static var isActive: Bool { mode != nil || MatrixLaunch.cell != nil }
+    static var isActive: Bool {
+        mode != nil || ProcessInfo.processInfo.arguments.contains("-MatrixCell")
+    }
 
     /// Seconds between automatic toggles while recording (spring ~0.5s).
     static let interval: TimeInterval = 3.5
