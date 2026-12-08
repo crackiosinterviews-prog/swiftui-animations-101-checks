@@ -106,30 +106,34 @@ struct UIKitModernSpringDemo: View {
 }
 
 struct DotViewControllerRepresentable: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> RecordingDotViewController {
-        RecordingDotViewController()
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIViewController(context: Context) -> DotViewController {
+        let controller = DotViewController()
+        context.coordinator.startAutoDemoIfNeeded(on: controller)
+        return controller
     }
 
-    func updateUIViewController(_ uiViewController: RecordingDotViewController, context: Context) {}
-}
+    func updateUIViewController(_ uiViewController: DotViewController, context: Context) {}
 
-/// Adds auto-timer for simulator screen recordings (`-AutoDemo uikit`).
-final class RecordingDotViewController: DotViewController {
-    private var demoTimer: Timer?
+    final class Coordinator {
+        private var demoTimer: Timer?
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        guard AutoDemo.mode == .uikit else { return }
-        let timer = Timer(timeInterval: AutoDemo.interval, repeats: true) { [weak self] _ in
-            self?.modernSpring()
+        func startAutoDemoIfNeeded(on controller: DotViewController) {
+            guard AutoDemo.mode == .uikit else { return }
+            let timer = Timer(timeInterval: AutoDemo.interval, repeats: true) { [weak controller] _ in
+                controller?.modernSpring()
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            demoTimer = timer
+            DispatchQueue.main.async {
+                controller.modernSpring()
+            }
         }
-        RunLoop.main.add(timer, forMode: .common)
-        demoTimer = timer
-        modernSpring()
-    }
 
-    deinit {
-        demoTimer?.invalidate()
+        deinit {
+            demoTimer?.invalidate()
+        }
     }
 }
 

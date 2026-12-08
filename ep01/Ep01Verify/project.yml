@@ -16,6 +16,8 @@ targets:
     sources:
       - path: Sources
       - path: ../snippets
+        includes:
+          - Ep01Snippets.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.swiftuianimations101.Ep01Verify

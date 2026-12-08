@@ -196,7 +196,7 @@ struct DisableGotcha: View {
 }
 
 // ---------- G. UIKit equivalents (full) ----------
-final class DotViewController: UIViewController {
+class DotViewController: UIViewController {
     let dot = UIView(frame: CGRect(x: 40, y: 200, width: 44, height: 44))
     var moved = false
     var animator: UIViewPropertyAnimator?
