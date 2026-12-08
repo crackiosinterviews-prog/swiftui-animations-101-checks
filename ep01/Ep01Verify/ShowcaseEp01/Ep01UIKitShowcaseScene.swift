@@ -85,24 +85,23 @@ private struct UIKitMatchLane: UIViewRepresentable {
 
     final class Coordinator {
         var controller: ShowcaseDotViewController?
-        private var timer: Timer?
+        private var pulseCount = 0
 
         func startDirector() {
             let hold = ShowcaseLaunch.holdSeconds
             let cycle = ShowcaseLaunch.cycleSeconds
             let reps = ShowcaseLaunch.repetitions
-            var count = 0
             DispatchQueue.main.asyncAfter(deadline: .now() + hold) {
-                self.pulse(&count, reps: reps, cycle: cycle)
+                self.schedulePulse(reps: reps, cycle: cycle)
             }
         }
 
-        private func pulse(_ count: inout Int, reps: Int, cycle: TimeInterval) {
-            guard count < reps else { return }
+        private func schedulePulse(reps: Int, cycle: TimeInterval) {
+            guard pulseCount < reps else { return }
             controller?.modernSpring()
-            count += 1
+            pulseCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + cycle) {
-                self.pulse(&count, reps: reps, cycle: cycle)
+                self.schedulePulse(reps: reps, cycle: cycle)
             }
         }
     }

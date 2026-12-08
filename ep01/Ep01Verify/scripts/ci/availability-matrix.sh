@@ -31,6 +31,38 @@ print(f"platform=iOS Simulator,id={candidates[0][1]}")
 PY
 )
 
+grep_animation_symbols() {
+  local report="$OUT/swiftui-animation-apis.txt"
+  echo "--- SDK-4: animation(value:), animation(body:), animation(_:) @available ---" | tee "$report"
+  local iface
+  iface=$(find "$(xcode-select -p)" /Applications/Xcode*.app -path '*SwiftUI*.swiftinterface' 2>/dev/null | head -1)
+  if [[ -z "$iface" ]]; then
+    echo "No SwiftUI.swiftinterface found" | tee -a "$report"
+    return
+  fi
+  echo "FILE: $iface" | tee -a "$report"
+  grep -n 'func animation' "$iface" | tee -a "$report" || true
+  python3 - "$iface" <<'PY' | tee -a "$report"
+import sys, re
+lines = open(sys.argv[1]).read().splitlines()
+patterns = [
+    r'animation.*\bvalue\b',
+    r'animation.*\bbody\b',
+    r'func animation\(',
+]
+for pat in patterns:
+    print(f"\n### pattern: {pat}\n")
+    for i, ln in enumerate(lines):
+        if re.search(pat, ln):
+            block = lines[max(0, i - 10): min(len(lines), i + 6)]
+            for j, row in enumerate(block, start=max(1, i - 9)):
+                mark = ">" if j == i + 1 else " "
+                print(f"{mark} {j}:{row}")
+            print("---")
+            break
+PY
+}
+
 grep_swiftinterface() {
   local report="$OUT/swiftui-animation-value-availability.txt"
   echo "--- find SwiftUI swiftinterface / private ---" | tee "$report"
@@ -177,6 +209,7 @@ PY
   set -e
 }
 
+grep_animation_symbols
 grep_swiftinterface
 symbolgraph_probe
 swiftc_probe 13

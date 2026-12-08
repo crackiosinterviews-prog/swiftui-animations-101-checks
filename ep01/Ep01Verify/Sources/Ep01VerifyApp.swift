@@ -12,7 +12,9 @@ struct Ep01VerifyApp: App {
 struct RootView: View {
     var body: some View {
         Group {
-            if let mode = AutoDemo.mode {
+            if let cell = MatrixLaunch.cell {
+                MatrixRecordingView(cell: cell)
+            } else if let mode = AutoDemo.mode {
                 recordingRoot(for: mode)
             } else {
                 mainMenu
@@ -36,6 +38,9 @@ struct RootView: View {
             }
             NavigationLink("ScopedDot variants (investigation)") {
                 ScopedVariantsMenu()
+            }
+            NavigationLink("Scoped body matrix (T0–T12)") {
+                ScopedBodyMatrix()
             }
             NavigationLink("UIKit: modernSpring") {
                 UIKitModernSpringDemo()
