@@ -110,7 +110,9 @@ struct LeakyDot: View {
     }
 }
 
-struct ScopedDot: View {                          // iOS 17 fix: animation(_:body:)
+// animation(_:body:) applies its Animation only to modifiers inside `body`; it does not
+// start an animation by itself — the state change still needs a Transaction.animation (e.g. withAnimation).
+struct ScopedDot: View {
     @State private var isOn = false
     @State private var big = false
     var body: some View {
@@ -118,14 +120,98 @@ struct ScopedDot: View {                          // iOS 17 fix: animation(_:bod
             Circle()
                 .fill(.green)
                 .frame(width: 44, height: 44)
-                .scaleEffect(big ? 1.6 : 1)      // snaps
+                .scaleEffect(big ? 1.6 : 1)      // snaps (outside body)
                 .animation(.bouncy) {
-                    $0.offset(x: isOn ? 120 : 0) // only this animates
+                    $0.offset(x: isOn ? 120 : 0) // only offset uses .bouncy from the transaction
                 }
-            Button("Both") { isOn.toggle(); big.toggle() }
+            Button("Both") {
+                withAnimation(.bouncy) {
+                    isOn.toggle()
+                    big.toggle()
+                }
+            }
             .accessibilityIdentifier("ScopedDot.Both")
         }
         .autoDemoPulse(mode: .gotcha) {
+            withAnimation(.bouncy) {
+                isOn.toggle()
+                big.toggle()
+            }
+        }
+    }
+}
+
+/// Variant A: plain toggle — no incoming transaction → body-scoped animation has nothing to drive motion.
+struct ScopedDotPlainButton: View {
+    @State private var isOn = false
+    @State private var big = false
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("plain button").font(.caption2)
+            Circle()
+                .fill(.green)
+                .frame(width: 44, height: 44)
+                .scaleEffect(big ? 1.6 : 1)
+                .animation(.bouncy) {
+                    $0.offset(x: isOn ? 120 : 0)
+                }
+            Button("Both") { isOn.toggle(); big.toggle() }
+        }
+        .autoDemoPulse(mode: .scopedPlain) {
+            isOn.toggle()
+            big.toggle()
+        }
+    }
+}
+
+/// Variant B: withAnimation on the button — offset springs inside body; scale snaps.
+struct ScopedDotWithAnimationButton: View {
+    @State private var isOn = false
+    @State private var big = false
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("withAnimation(.linear 1s)").font(.caption2)
+            Circle()
+                .fill(.green)
+                .frame(width: 44, height: 44)
+                .scaleEffect(big ? 1.6 : 1)
+                .animation(.linear(duration: 1)) {
+                    $0.offset(x: isOn ? 120 : 0)
+                }
+            Button("Both") {
+                withAnimation(.linear(duration: 1)) {
+                    isOn.toggle()
+                    big.toggle()
+                }
+            }
+        }
+        .autoDemoPulse(mode: .scopedWithAnimation) {
+            withAnimation(.linear(duration: 1)) {
+                isOn.toggle()
+                big.toggle()
+            }
+        }
+    }
+}
+
+/// Variant C: animation(_:value:) after body-scoped — value form re-scopes / overrides for its chain.
+struct ScopedDotValueAfterBody: View {
+    @State private var isOn = false
+    @State private var big = false
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("body + .animation(value:)").font(.caption2)
+            Circle()
+                .fill(.green)
+                .frame(width: 44, height: 44)
+                .scaleEffect(big ? 1.6 : 1)
+                .animation(.bouncy) {
+                    $0.offset(x: isOn ? 120 : 0)
+                }
+                .animation(.bouncy, value: isOn)
+            Button("Both") { isOn.toggle(); big.toggle() }
+        }
+        .autoDemoPulse(mode: .scopedValueAfter) {
             isOn.toggle()
             big.toggle()
         }
@@ -206,7 +292,20 @@ class DotViewController: UIViewController {
         view.backgroundColor = .systemBackground
         dot.backgroundColor = .systemBlue
         dot.layer.cornerRadius = 22
+        dot.layer.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         view.addSubview(dot)
+        layoutDot(atMoved: false)
+    }
+
+    /// Keep layout in frame + transform only (avoids center+transform fighting in the same animation block).
+    func layoutDot(atMoved moved: Bool) {
+        let base = CGPoint(x: 62, y: 222)
+        dot.center = base
+        if moved {
+            dot.transform = CGAffineTransform(translationX: 200, y: 0).scaledBy(x: 1.6, y: 1.6)
+        } else {
+            dot.transform = .identity
+        }
     }
 
     // classic, curve + duration (explicit, iOS 4+). Default curve: ease in-out.
@@ -233,8 +332,7 @@ class DotViewController: UIViewController {
     func modernSpring() {
         moved.toggle()
         UIView.animate(springDuration: 0.5, bounce: 0.3) {
-            self.dot.center.x = self.moved ? 240 : 40
-            self.dot.transform = self.moved ? CGAffineTransform(scaleX: 1.6, y: 1.6) : .identity
+            self.layoutDot(atMoved: self.moved)
         }
     }
 

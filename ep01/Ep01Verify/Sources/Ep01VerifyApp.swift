@@ -12,28 +12,42 @@ struct Ep01VerifyApp: App {
 struct RootView: View {
     var body: some View {
         Group {
-            if AutoDemo.mode != nil {
-                recordingRoot(for: AutoDemo.mode!)
+            if let mode = AutoDemo.mode {
+                recordingRoot(for: mode)
             } else {
-                NavigationStack {
-                    List {
-                        NavigationLink("Two-lane: withAnimation vs .animation(value:)") {
-                            TwoLaneDemoView()
-                        }
-                        NavigationLink("Gotcha: LeakyDot vs ScopedDot") {
-                            GotchaDemoView()
-                        }
-                        NavigationLink("UIKit: modernSpring") {
-                            UIKitModernSpringDemo()
-                        }
-                        NavigationLink("Other snippets (manual)") {
-                            OtherSnippetsView()
-                        }
-                    }
-                    .navigationTitle("Ep 1 Verify")
-                }
+                mainMenu
             }
         }
+    }
+
+    @ViewBuilder
+    private var mainMenu: some View {
+        if #available(iOS 16.0, *) {
+            NavigationStack { menuList }
+        } else {
+            NavigationView { menuList }
+        }
+    }
+
+    private var menuList: some View {
+        List {
+            NavigationLink("Two-lane: withAnimation vs .animation(value:)") {
+                TwoLaneDemoView()
+            }
+            NavigationLink("Gotcha: LeakyDot vs ScopedDot") {
+                GotchaDemoView()
+            }
+            NavigationLink("ScopedDot variants (investigation)") {
+                ScopedVariantsMenu()
+            }
+            NavigationLink("UIKit: modernSpring") {
+                UIKitModernSpringDemo()
+            }
+            NavigationLink("Other snippets (manual)") {
+                OtherSnippetsView()
+            }
+        }
+        .navigationTitle("Ep 1 Verify")
     }
 
     @ViewBuilder
@@ -43,9 +57,39 @@ struct RootView: View {
             TwoLaneDemoView()
         case .gotcha:
             GotchaDemoView()
+        case .scopedPlain:
+            ScopedRecordingView(title: "Scoped: plain button", content: ScopedDotPlainButton())
+        case .scopedWithAnimation:
+            ScopedRecordingView(title: "Scoped: withAnimation button", content: ScopedDotWithAnimationButton())
+        case .scopedValueAfter:
+            ScopedRecordingView(title: "Scoped: body + animation(value:)", content: ScopedDotValueAfterBody())
         case .uikit:
             UIKitModernSpringDemo()
         }
+    }
+}
+
+struct ScopedRecordingView<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack {
+            Text(title).font(.caption).padding(.top, 8)
+            content
+            Spacer()
+        }
+    }
+}
+
+struct ScopedVariantsMenu: View {
+    var body: some View {
+        List {
+            ScopedDotPlainButton()
+            ScopedDotWithAnimationButton()
+            ScopedDotValueAfterBody()
+            ScopedDot()
+        }
+        .navigationTitle("Scoped variants")
     }
 }
 
@@ -83,7 +127,7 @@ struct GotchaDemoView: View {
             .frame(maxWidth: .infinity)
             VStack {
                 Text("ScopedDot").font(.caption.bold())
-                Text("scale snaps").font(.caption2)
+                Text("scale snaps, offset springs").font(.caption2)
                 ScopedDot()
             }
             .frame(maxWidth: .infinity)
@@ -96,10 +140,12 @@ struct GotchaDemoView: View {
 struct UIKitModernSpringDemo: View {
     var body: some View {
         VStack(spacing: 16) {
-            Text("DotViewController.modernSpring()")
+            Text("DotViewController.modernSpring() — transform translate + scale")
                 .font(.caption)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
             DotViewControllerRepresentable()
-                .frame(height: 320)
+                .frame(height: 360)
         }
         .accessibilityIdentifier("UIKitDemo")
     }

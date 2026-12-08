@@ -11,19 +11,15 @@ permissions:
 
 jobs:
   build-record:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
+      - name: Select newest Xcode
+        working-directory: ep01/Ep01Verify
         run: |
-          if [ -d /Applications/Xcode_16.4.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
-          else
-            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          fi
-          xcodebuild -version
-          swift --version
+          chmod +x scripts/ci/select-xcode.sh
+          ./scripts/ci/select-xcode.sh
 
       - name: Build, simulator recordings, UI test
         working-directory: ep01/Ep01Verify
@@ -37,26 +33,22 @@ jobs:
         with:
           name: ep01-simulator-recordings
           path: |
-            ${{ runner.temp }}/artifacts/*.mov
-            ${{ runner.temp }}/artifacts/*.png
-            ${{ runner.temp }}/artifacts/ui-test.log
+            ${{ runner.temp }}/artifacts/*
+            ep01/recordings/*
           if-no-files-found: error
 
   availability:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
+      - name: Select newest Xcode
+        working-directory: ep01/Ep01Verify
         run: |
-          if [ -d /Applications/Xcode_16.4.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
-          else
-            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          fi
-          xcodebuild -version
+          chmod +x scripts/ci/select-xcode.sh
+          ./scripts/ci/select-xcode.sh
 
-      - name: Deployment target matrix + swiftinterface grep
+      - name: Deployment target matrix + swiftinterface / symbolgraph
         working-directory: ep01/Ep01Verify
         run: |
           chmod +x scripts/ci/availability-matrix.sh

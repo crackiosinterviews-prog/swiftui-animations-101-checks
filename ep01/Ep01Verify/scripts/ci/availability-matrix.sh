@@ -9,6 +9,10 @@ if ! command -v xcodegen >/dev/null; then
   brew install xcodegen
 fi
 
+SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+echo "SDK: $SDK" | tee "$OUT/environment.txt"
+xcodebuild -version | tee -a "$OUT/environment.txt"
+
 DESTINATION=$(python3 <<'PY'
 import json, subprocess, re
 out = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
@@ -23,61 +27,133 @@ for runtime, devices in data.get("devices", {}).items():
         if d.get("isAvailable") and "iPhone" in d.get("name", ""):
             candidates.append((ver, d["udid"]))
 candidates.sort(reverse=True)
-if not candidates:
-    raise SystemExit("no simulator")
 print(f"platform=iOS Simulator,id={candidates[0][1]}")
 PY
 )
 
 grep_swiftinterface() {
   local report="$OUT/swiftui-animation-value-availability.txt"
-  SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-  echo "SDK: $SDK" | tee "$report"
-  echo "--- SwiftUI animation(_:value:) from .swiftinterface ---" | tee -a "$report"
-  local candidates=(
-    "$SDK/usr/lib/swift/SwiftUI.swiftmodule/arm64-apple-ios-simulator.swiftinterface"
-    "$SDK/usr/lib/swift/SwiftUI.swiftmodule/x86_64-apple-ios-simulator.swiftinterface"
-  )
-  local found=""
-  for f in "${candidates[@]}"; do
-    if [[ -f "$f" ]]; then
-      found="$f"
+  echo "--- find SwiftUI swiftinterface / private ---" | tee "$report"
+  find /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs -name '*.swiftinterface' 2>/dev/null \
+    | grep -i swiftui | head -20 | tee -a "$report" || true
+  while IFS= read -r f; do
+    if grep -q 'animation.*value' "$f" 2>/dev/null; then
       echo "FILE: $f" | tee -a "$report"
-      grep -n 'animation' "$f" | grep -i 'value' | head -30 | tee -a "$report" || true
-      echo "--- @available context (value overload) ---" | tee -a "$report"
-      grep -n '@available' "$f" | grep -B0 -A0 'animation' | head -20 | tee -a "$report" || true
-      awk '/func animation.*value/{for(i=NR-8;i<=NR+3;i++)if(i>0)print i":"; exit}' "$f" 2>/dev/null | while read -r line; do :; done
-      grep -n 'func animation<V>' "$f" | head -10 | tee -a "$report" || true
-      # Print declaration block around animation(_:value:)
+      grep -n 'func animation' "$f" | grep -i value | head -15 | tee -a "$report" || true
       python3 - "$f" <<'PY' | tee -a "$report"
 import sys, re
-path = sys.argv[1]
-lines = open(path).read().splitlines()
+lines = open(sys.argv[1]).read().splitlines()
 for i, ln in enumerate(lines):
     if re.search(r'func animation.*\bvalue\b', ln):
-        start = max(0, i - 6)
-        end = min(len(lines), i + 4)
-        for j in range(start, end):
+        for j in range(max(0,i-8), min(len(lines), i+5)):
             print(f"{j+1}:{lines[j]}")
-        print('---')
-PY
-    fi
-  done
-  if [[ -z "$found" ]]; then
-    find "$SDK/usr/lib/swift" -name '*.swiftinterface' 2>/dev/null | while read -r f; do
-      if grep -q 'animation.*value' "$f" 2>/dev/null; then
-        echo "FILE: $f" | tee -a "$report"
-        grep -n 'animation.*value' "$f" | head -20 | tee -a "$report" || true
         break
-      fi
-    done
-  fi
+PY
+      break
+    fi
+  done < <(find /Applications/Xcode*.app -path '*SwiftUI*.swiftinterface' 2>/dev/null)
 }
 
-try_build() {
+symbolgraph_probe() {
+  local report="$OUT/symbolgraph-animation-value.txt"
+  echo "--- swift-symbolgraph-extract (minimal probe module) ---" | tee "$report"
+  local PROBE="$OUT/AnimationValueProbe"
+  rm -rf "$PROBE"
+  mkdir -p "$PROBE"
+  cat > "$PROBE/Probe.swift" <<'SWIFT'
+import SwiftUI
+@available(iOS 13.0, *)
+public struct AnimationValueProbe: View {
+    @State private var flag = false
+    public init() {}
+    public var body: some View {
+        Circle().animation(.default, value: flag)
+    }
+}
+SWIFT
+  set +e
+  xcrun swift-symbolgraph-extract \
+    -sdk "$SDK" \
+    -target arm64-apple-ios13.0-simulator \
+    -module-name AnimationValueProbe \
+    -emit-extension-block-symbols \
+    "$PROBE/Probe.swift" \
+    -output-dir "$PROBE/symbols" 2>&1 | tee -a "$report"
+  find "$PROBE/symbols" -name '*.json' -exec grep -l 'animation' {} \; 2>/dev/null | head -3 | while read -r j; do
+    echo "JSON: $j" | tee -a "$report"
+    grep -E 'animation|availability|introduced' "$j" | head -40 | tee -a "$report"
+  done
+  set -e
+}
+
+swiftc_probe() {
+  local dt="$1"
+  local log="$OUT/swiftc-probe-ios-${dt}.log"
+  local PROBE="$OUT/probe-${dt}"
+  mkdir -p "$PROBE"
+  cat > "$PROBE/Probe.swift" <<'SWIFT'
+import SwiftUI
+struct AnimationValueProbe: View {
+    @State private var isOn = false
+    var body: some View {
+        Circle()
+            .offset(x: isOn ? 20 : 0)
+            .animation(.default, value: isOn)
+    }
+}
+SWIFT
+  echo "swiftc -typecheck iOS ${dt}" | tee "$log"
+  set +e
+  xcrun swiftc -typecheck \
+    -sdk "$SDK" \
+    -target "arm64-apple-ios${dt}.0-simulator" \
+    "$PROBE/Probe.swift" 2>&1 | tee -a "$log"
+  echo "EXIT: $?" | tee -a "$log"
+  set -e
+}
+
+ios13_uikit_shell_build() {
+  local log="$OUT/build-ios-13-uikit-shell.log"
+  local GEN="$OUT/ios13-shell"
+  rm -rf "$GEN"
+  mkdir -p "$GEN/Sources"
+  cat > "$GEN/Sources/main.swift" <<'SWIFT'
+import UIKit
+import SwiftUI
+
+@UIApplicationMain
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        struct Probe: View {
+            @State var isOn = false
+            var body: some View {
+                Circle().animation(.default, value: isOn)
+            }
+        }
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = UIHostingController(rootView: Probe())
+        window.makeKeyAndVisible()
+        self.window = window
+        return true
+    }
+}
+SWIFT
+  echo "UIKit shell + animation(value:) @ iOS 13 deploy" | tee "$log"
+  set +e
+  xcrun swiftc -typecheck \
+    -sdk "$SDK" \
+    -target arm64-apple-ios13.0-simulator \
+    "$GEN/Sources/main.swift" 2>&1 | tee -a "$log"
+  echo "EXIT: $?" | tee -a "$log"
+  set -e
+}
+
+try_app_build() {
   local dt="$1"
   local log="$OUT/build-ios-${dt}.log"
-  echo "======== iOS ${dt} deployment target ========" | tee "$log"
+  echo "======== iOS ${dt} deployment target (full app) ========" | tee "$log"
   python3 - "$dt" <<'PY'
 import sys, re
 from pathlib import Path
@@ -97,48 +173,41 @@ PY
     CODE_SIGNING_ALLOWED=NO \
     IPHONEOS_DEPLOYMENT_TARGET="${dt}.0" \
     build 2>&1 | tee -a "$log"
-  local status=$?
+  echo "EXIT_CODE: $?" | tee -a "$log"
   set -e
-  echo "EXIT_CODE: $status" | tee -a "$log"
 }
 
 grep_swiftinterface
-try_build 13
-try_build 15
+symbolgraph_probe
+swiftc_probe 13
+swiftc_probe 14
+swiftc_probe 15
+ios13_uikit_shell_build
+try_app_build 14
+try_app_build 13
 
-# Summarize availability errors
 python3 <<'PY' | tee "$OUT/availability-summary.md"
-import re
 from pathlib import Path
 out = Path(".")
-apis = [
-    "animation(_:value:)",
-    "animation(_:body:)",
-    "spring(duration:bounce:)",
-    "withAnimation",
-    "completion:",
-    "springDuration",
-    "UIView.animate",
-    ".bouncy",
-    ".smooth",
-]
-for dt in ("13", "15"):
-    log = Path("availability-artifacts") / f"build-ios-{dt}.log"
+def errors_for(log_name, apis):
+    log = out / "availability-artifacts" / log_name
     if not log.exists():
-        continue
+        return
     text = log.read_text(errors="replace")
-    print(f"\n## iOS {dt}.0 deployment target\n")
-    print(f"- Build exit noted in log: `EXIT_CODE:` line")
+    print(f"\n## {log_name}\n")
+    if "EXIT" in text or "EXIT_CODE" in text:
+        for line in text.splitlines():
+            if "EXIT" in line:
+                print(f"- {line.strip()}")
     for api in apis:
-        lines = [ln for ln in text.splitlines() if api.replace(":", "") in ln.replace(":", "") or api in ln]
-        if not lines:
-            # try simpler
-            key = api.split("(")[0]
-            lines = [ln for ln in text.splitlines() if key in ln and ("error:" in ln or "unavailable" in ln or "@available" in ln)]
-        if lines:
+        hits = [ln.strip() for ln in text.splitlines() if "error:" in ln and api in ln]
+        if hits:
             print(f"\n### `{api}`\n")
-            for ln in lines[:15]:
-                print(f"    {ln.strip()[:200]}")
+            for h in hits[:8]:
+                print(f"- `{h}`")
+for name in ("swiftc-probe-ios-13.log", "swiftc-probe-ios-14.log", "swiftc-probe-ios-15.log",
+             "build-ios-13-uikit-shell.log", "build-ios-14.log", "build-ios-13.log"):
+    errors_for(name, ["animation", "value:", "main()", "Scene", "NavigationStack"])
 PY
 
 echo "Availability artifacts in $OUT"
