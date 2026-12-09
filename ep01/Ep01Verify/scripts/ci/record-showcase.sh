@@ -80,7 +80,7 @@ GO_FILE="${SHOWCASE_RECORD_GO:-/tmp/showcase_record_go}"
 DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
 MIN_MOV_SEC="${SHOWCASE_MIN_SEC:-12.0}"
 # Wall-clock cap for CFR output (~1s pre-go + 13s content + ≤0.5s encoder slack); verifier wants ≤14.8s total.
-MAX_OUT_SEC=$(python3 -c "r=float('$RECORD_READY_SEC'); d=float('$DURATION'); print(f'{r + d + 0.45:.2f}'"))
+MAX_OUT_SEC=$(python3 -c "r=float('$RECORD_READY_SEC'); d=float('$DURATION'); print(round(r + d + 0.45, 2))")
 
 record_scene() {
   local scene="$1"
