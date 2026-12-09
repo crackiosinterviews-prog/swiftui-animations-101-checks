@@ -1,0 +1,9 @@
+ci-artifacts/
+ci-artifacts-new/
+avail/
+ep01/Ep01Verify/DerivedData*/
+ep01/Ep01Verify/build-deploy-*/
+ep01/Ep01Verify/availability-artifacts/
+ep01/Ep01Verify/Ep01Verify.xcodeproj/
+ep01/Ep01Verify/project.generated.yml
+ep01/Ep01Verify/artifacts/

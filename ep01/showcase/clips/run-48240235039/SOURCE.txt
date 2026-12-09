@@ -1,0 +1,6 @@
+ci_run_id=48240235039
+ci_run_url=https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48240235039
+artifact_name=ep01-simulator-recordings
+commit_sha=9720fd18f18ef8d2b3373bc0bae0e6131b56e8f2
+clips_included=all four showcase scenes (CFR capped 14.45s each)
+note=simctl raw .mov files are deleted during CI normalize step; not in artifact

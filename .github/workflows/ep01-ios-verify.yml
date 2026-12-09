@@ -1,0 +1,125 @@
+name: Ep01 iOS SDK Verify
+
+on:
+  push:
+    branches:
+      - cursor/ep01-sdk-verify-3116
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 180
+    env:
+      EP01_PIN_XCODE: "26.3"
+      EP01_SIMULATOR_DEVICE: "iPhone 17 Pro Max"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          brew install xcodegen ffmpeg || true
+          command -v xcodegen
+          command -v ffmpeg
+
+      - name: Select Xcode 26.3
+        working-directory: ep01/Ep01Verify
+        run: |
+          chmod +x scripts/ci/select-xcode.sh
+          ./scripts/ci/select-xcode.sh
+          ls -la /Applications/Xcode*.app || true
+          mkdir -p ../showcase
+          {
+            echo "workflow_matrix_runs_on: ${{ matrix.runs-on }}"
+            echo "runs-on: ${{ runner.os }} ${{ runner.name }}"
+            echo "runner: ${{ runner.name }}"
+            xcodebuild -version
+            xcrun --sdk iphonesimulator --show-sdk-version
+            xcrun simctl list runtimes available | grep -i ios | head -8
+          } | tee ../showcase/ci-environment.txt
+
+      - name: Generate project and build Ep01Verify
+        working-directory: ep01/Ep01Verify
+        run: |
+          DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-17.0}"
+          python3 - "$DEPLOYMENT_TARGET" <<'PY'
+          import sys, re
+          from pathlib import Path
+          dt = sys.argv[1]
+          text = Path("project.yml").read_text()
+          text = re.sub(r'iOS: "[0-9.]+"', f'iOS: "{dt}"', text, count=1)
+          Path("project.generated.yml").write_text(text)
+          PY
+          rm -rf Ep01Verify.xcodeproj
+          xcodegen generate --spec project.generated.yml --project .
+          DESTINATION=$(python3 scripts/ci/select-iphone-sim.py --meta)
+          echo "DESTINATION=$DESTINATION" >> "$GITHUB_ENV"
+          echo "Simulator: $(cat /tmp/ep01_sim_meta.txt)"
+          xcodebuild \
+            -project Ep01Verify.xcodeproj \
+            -scheme Ep01Verify \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build.log
+
+      - name: UI test smoke
+        working-directory: ep01/Ep01Verify
+        run: |
+          xcodebuild test \
+            -project Ep01Verify.xcodeproj \
+            -scheme Ep01Verify \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            -only-testing:Ep01VerifyUITests/Ep01VerifyUITests/testTwoLaneTap \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee ui-test.log
+
+      - name: Record premium showcase reels
+        working-directory: ep01/Ep01Verify
+        run: |
+          chmod +x scripts/ci/record-showcase.sh scripts/ci/recording-common.sh scripts/ci/select-iphone-sim.py
+          ./scripts/ci/record-showcase.sh
+
+      - name: Verify showcase clips (motion + tap response)
+        run: |
+          python3 -m venv .qa
+          .qa/bin/pip install --quiet pillow
+          .qa/bin/python ep01/Ep01Verify/scripts/ci/verify-showcase-clips.py ep01/showcase ep01/showcase/verification-report.json
+
+      - name: Record scoped body matrix (T0–T12 + SDK cells)
+        working-directory: ep01/Ep01Verify
+        continue-on-error: true
+        run: |
+          chmod +x scripts/ci/record-matrix.sh
+          ./scripts/ci/record-matrix.sh
+
+      - name: Upload recordings and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep01-simulator-recordings-${{ matrix.runs-on }}
+          path: |
+            ep01/Ep01Verify/build.log
+            ep01/Ep01Verify/ui-test.log
+            ep01/recordings/matrix/**
+            ep01/showcase/**
+          if-no-files-found: error
+
+      - name: Upload simctl raw recordings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep01-simulator-raw-${{ matrix.runs-on }}
+          path: |
+            ep01/showcase/raw/**
+            ep01/recordings/matrix/raw/**
+          if-no-files-found: warn

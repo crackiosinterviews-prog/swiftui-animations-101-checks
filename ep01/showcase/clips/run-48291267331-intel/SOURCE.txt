@@ -1,0 +1,9 @@
+ci_run_id=48291267331
+ci_run_url=https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48291267331
+workflow_matrix_runs_on=macos-15-intel
+artifact_recordings=ep01-simulator-recordings-macos-15-intel
+artifact_raw=ep01-simulator-raw-macos-15-intel
+commit_sha=9c6ee5086bc1de8b136eb172bea9004728e743c5
+clips_included=two_lane only (normalized + raw)
+qa_overall_pass=false (taps PASS; failed centred_layout + no_duplicate_frame_runs_after_motion)
+tap_sample_times_sec=4.0,4.9,7.5,10.05
