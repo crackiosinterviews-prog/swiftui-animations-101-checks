@@ -91,8 +91,9 @@ jobs:
 
       - name: Verify showcase clips (motion + tap response)
         run: |
-          python3 -m pip install --quiet pillow
-          python3 ep01/Ep01Verify/scripts/ci/verify-showcase-clips.py ep01/showcase ep01/showcase/verification-report.json
+          python3 -m venv .qa
+          .qa/bin/pip install --quiet pillow
+          .qa/bin/python ep01/Ep01Verify/scripts/ci/verify-showcase-clips.py ep01/showcase ep01/showcase/verification-report.json
 
       - name: Record scoped body matrix (T0–T12 + SDK cells)
         working-directory: ep01/Ep01Verify
@@ -102,6 +103,7 @@ jobs:
           ./scripts/ci/record-matrix.sh
 
       - name: Upload recordings and logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ep01-simulator-recordings-${{ matrix.runs-on }}
@@ -113,6 +115,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload simctl raw recordings
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ep01-simulator-raw-${{ matrix.runs-on }}
