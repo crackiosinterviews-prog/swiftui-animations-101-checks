@@ -57,8 +57,9 @@ normalize_recording_cfr() {
   if ! command -v ffmpeg >/dev/null; then
     brew install ffmpeg
   fi
+  # ffmpeg 7+ on GHA: use -fps_mode cfr (legacy -vsync is rejected).
   ffmpeg -y -hide_banner -loglevel error -i "$input" \
-    -vf "fps=60" -vsync cfr -r 60 \
+    -vf "fps=60" -fps_mode cfr -r 60 \
     -c:v libx264 -pix_fmt yuv420p -movflags +faststart \
     "$output"
 }
