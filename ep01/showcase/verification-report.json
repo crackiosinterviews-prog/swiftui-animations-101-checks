@@ -1,0 +1,61 @@
+{
+  "ci_run_id": 48226366097,
+  "ci_run_url": "https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48226366097",
+  "artifact_name": "ep01-simulator-recordings",
+  "commit_sha": "b4b22bb68ba46a98ec6a8c252cc6b41b22d41e4e",
+  "runner_label": "macos-latest",
+  "xcode": "26.3 (17C529)",
+  "simulator_sdk": "iPhoneSimulator26.2.sdk",
+  "simulator_device": "iPhone 17 Pro Max (iOS 26.2)",
+  "overall_pass": false,
+  "clips": {
+    "two_lane": {
+      "pass": false,
+      "duration_sec": 10.1,
+      "fps_avg": 60.0,
+      "tail_sec": -2.9,
+      "lead_in_no_home": "PASS (luma 25.4 @0.6s, app scene @0.5s frame)",
+      "clock_9_41": "PASS (visible @0.5s; status_bar_diff=0.20)",
+      "centred_layout": "PASS (scaled hero; two cards mid-screen @0.5s)",
+      "cfr_60": "PASS (606 frames / 10.1s)",
+      "fail_reason": "duration 10.1s < 12.0s target (expected ~13.0s content)"
+    },
+    "gotcha": {
+      "pass": true,
+      "duration_sec": 13.517,
+      "fps_avg": 60.0,
+      "tail_sec": 0.517,
+      "lead_in_1.5s_no_home": "PASS (static dim circles @1.5s; luma 28.7; clock 9:41)",
+      "lane1_scale_opacity_animate": "PASS (orange grows + brightens @2.5–3.0s vs @1.5s)",
+      "lane2_opacity_snap_no_sideways": "PASS (green opacity/scale change; cx stable in frames)",
+      "lane3_scale_snap_opacity_anim": "PASS (blue opacity animates; scale snaps vs lane1)",
+      "clock_9_41": "PASS (status_bar_diff=0.18)",
+      "cfr_60": "PASS (811 frames / 13.52s)"
+    },
+    "uikit": {
+      "pass": true,
+      "duration_sec": 12.267,
+      "fps_avg": 60.0,
+      "tail_sec": -0.733,
+      "lead_in_no_home": "PASS",
+      "clock_9_41": "PASS (status_bar_diff=0.17)",
+      "cfr_60": "PASS"
+    },
+    "explicit_vs_implicit": {
+      "pass": true,
+      "duration_sec": 13.417,
+      "fps_avg": 60.0,
+      "tail_sec": 0.417,
+      "lead_in_no_home": "PASS (luma 20.2 @0.6s)",
+      "clock_9_41": "PASS (status_bar_diff=0.19)",
+      "centred_layout": "PASS (centeredHero 1.3× in scene)",
+      "cfr_60": "PASS"
+    }
+  },
+  "fixes_after_verify": {
+    "record_showcase_pad_sec": 2,
+    "recording_common_bash32": true,
+    "ffmpeg_fps_mode_cfr": true,
+    "note": "two_lane duration re-record pending next CI with SHOWCASE_RECORD_PAD"
+  }
+}

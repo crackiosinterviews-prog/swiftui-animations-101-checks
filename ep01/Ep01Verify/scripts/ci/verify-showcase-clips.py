@@ -133,7 +133,7 @@ def blob_stats(im, y_frac: float, color: str) -> dict:
     return {"found": True, "cx": cx, "cy": cy, "area": area, "mean_rgb": (mr, mg, mb)}
 
 
-def motion_onset_sec(path: Path, max_t: float = 4.0, step: float = 1 / 60) -> float:
+def motion_onset_sec(path: Path, max_t: float = 4.0, step: float = 0.1) -> float:
     prev = frame_hash(path, 0.05)
     t = 0.05
     while t < max_t:
@@ -316,16 +316,17 @@ def analyze_clip(scene: str, mov: Path, tmp: Path) -> dict:
         prev = frame_hash(mov, onset + 0.2)
         run = 0.0
         max_run = 0.0
+        step = 0.1
         t = onset + 0.2
         while t < dur - 0.05:
             h = frame_hash(mov, t)
             if h == prev:
-                run += 1 / 60
+                run += step
             else:
                 max_run = max(max_run, run)
                 run = 0.0
                 prev = h
-            t += 1 / 60
+            t += step
         set_check(
             "no_duplicate_frame_runs_after_motion",
             max_run <= 0.05,

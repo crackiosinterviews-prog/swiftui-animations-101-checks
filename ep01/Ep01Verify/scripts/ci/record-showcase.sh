@@ -77,7 +77,8 @@ TAIL="${SHOWCASE_TAIL:-1.5}"
 WARMUP="${SHOWCASE_WARMUP_SEC:-3}"
 RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-1}"
 GO_FILE="${SHOWCASE_RECORD_GO:-/tmp/showcase_record_go}"
-DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
+PAD="${SHOWCASE_RECORD_PAD:-2}"
+DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); p=float('$PAD'); print(h + r*c + t + p)")
 
 record_scene() {
   local scene="$1"
