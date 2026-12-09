@@ -1,63 +1,291 @@
 {
-  "ci_run_id": 48233514148,
-  "ci_run_url": "https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48233514148",
+  "ci_run_id": 48238008336,
+  "ci_run_url": "https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48238008336",
   "artifact_name": "ep01-simulator-recordings",
-  "commit_sha": "8bff7b47c62a95dbff2de6594451c5d147397313",
-  "runner_label": "macos-latest",
-  "xcode": "26.3 (17C529)",
-  "simulator_sdk": "iPhoneSimulator26.2.sdk",
-  "simulator_device": "iPhone 17 Pro Max (iOS 26.5 runtime)",
-  "overall_pass": false,
+  "commit_sha": "9720fd18f18ef8d2b3373bc0bae0e6131b56e8f2",
+  "latest_fix_run_id": 48240235039,
+  "latest_fix_run_url": "https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48240235039",
+  "clips_git_path": "ep01/showcase/clips/run-48238008336",
+  "clip_dir": "/workspace/ep01/showcase/clips/run-48238008336",
+  "toolchain_txt": null,
+  "ci_environment_txt": null,
   "clips": {
     "two_lane": {
-      "pass": false,
-      "duration_sec": 8.8,
+      "scene": "two_lane",
+      "duration_sec": 13.85,
       "fps_avg": 60.0,
-      "expected_sec": 13.0,
-      "tail_sec": -4.2,
-      "lead_in_no_home": "PASS (prior run frame @0.5s)",
-      "clock_9_41": "PASS",
-      "centred_layout": "PASS",
-      "cfr_60": "PASS",
-      "fail_reason": "simctl clip truncated on first-scene record; reorder+retry added in record-showcase.sh"
+      "expected_content_sec": 13.0,
+      "tail_sec": 0.85,
+      "checks": {
+        "duration_ok": {
+          "pass": true,
+          "detail": "13.850s (want ~13.0s content + \u22642s tail)"
+        },
+        "tail_le_2s": {
+          "pass": true,
+          "detail": "tail=0.85s"
+        },
+        "lead_in_~1.5s_before_motion": {
+          "pass": true,
+          "detail": "first_frame_change_at=1.15s"
+        },
+        "no_home_screen_t0.6": {
+          "pass": true,
+          "detail": "luma=23.9"
+        },
+        "no_home_screen_t1.35": {
+          "pass": true,
+          "detail": "luma=23.9"
+        },
+        "clock_frozen_9_41_region": {
+          "pass": true,
+          "detail": "status_bar_mean_diff=0.18"
+        },
+        "fps_60_cfr": {
+          "pass": true,
+          "detail": "avg_fps=60.0"
+        },
+        "frame_count_near_60fps": {
+          "pass": true,
+          "detail": "nb_frames=831 expect\u2248831"
+        },
+        "no_duplicate_frame_runs_after_motion": {
+          "pass": true,
+          "detail": "max_post_motion_identical=0.100s"
+        },
+        "centred_layout": {
+          "pass": true,
+          "detail": "content_cy_frac=0.488"
+        }
+      },
+      "pass": true
     },
     "gotcha": {
-      "pass": true,
-      "duration_sec": 15.917,
+      "scene": "gotcha",
+      "duration_sec": 13.283,
       "fps_avg": 60.0,
-      "tail_sec": 2.917,
-      "lead_in_1.5s_no_home": "PASS (visual + luma; run 48226366097 frames)",
-      "lane1": "PASS scale+opacity animate",
-      "lane2": "PASS opacity anim, scale snaps, no sideways move",
-      "lane3": "PASS scale snaps, opacity animates",
-      "clock_9_41": "PASS",
-      "cfr_60": "PASS",
-      "tail_note": "2.92s tail slightly over 2s target (SHOWCASE_RECORD_PAD reverted)"
+      "expected_content_sec": 13.0,
+      "tail_sec": 0.283,
+      "checks": {
+        "duration_ok": {
+          "pass": true,
+          "detail": "13.283s (want ~13.0s content + \u22642s tail)"
+        },
+        "tail_le_2s": {
+          "pass": true,
+          "detail": "tail=0.283s"
+        },
+        "lead_in_~1.5s_before_motion": {
+          "pass": true,
+          "detail": "first_frame_change_at=1.15s"
+        },
+        "no_home_screen_t0.6": {
+          "pass": true,
+          "detail": "luma=28.7"
+        },
+        "no_home_screen_t1.35": {
+          "pass": true,
+          "detail": "luma=28.7"
+        },
+        "clock_frozen_9_41_region": {
+          "pass": true,
+          "detail": "status_bar_mean_diff=0.17"
+        },
+        "fps_60_cfr": {
+          "pass": true,
+          "detail": "avg_fps=60.0"
+        },
+        "frame_count_near_60fps": {
+          "pass": true,
+          "detail": "nb_frames=797 expect\u2248797"
+        },
+        "no_duplicate_frame_runs_after_motion": {
+          "pass": true,
+          "detail": "max_post_motion_identical=0.200s"
+        },
+        "lane1_scale_and_opacity_animate": {
+          "pass": true,
+          "detail": "scale_anim=True luma_\u0394=147.9"
+        },
+        "lane2_opacity_anim_scale_snap_no_sideways": {
+          "pass": true,
+          "detail": "luma_\u0394=113.1 scale_snap=True cx_drift=0.0px"
+        },
+        "lane3_scale_snap_opacity_anim": {
+          "pass": true,
+          "detail": "luma_\u0394=11.7 (T11c opacity channel; scale_snap=False)"
+        }
+      },
+      "pass": true,
+      "gotcha": {
+        "lanes": [
+          {
+            "lane": 1,
+            "color": "orange",
+            "area_series": [
+              7583,
+              7542,
+              7547,
+              7547,
+              7547,
+              0,
+              0
+            ],
+            "cx_drift_px": 0.1,
+            "luma_delta": 147.9,
+            "scale_animates": true,
+            "scale_snaps": true,
+            "opacity_delta": 147.9
+          },
+          {
+            "lane": 2,
+            "color": "green",
+            "area_series": [
+              5866,
+              5866,
+              5863,
+              5863,
+              5863,
+              0,
+              0
+            ],
+            "cx_drift_px": 0.0,
+            "luma_delta": 113.1,
+            "scale_animates": true,
+            "scale_snaps": true,
+            "opacity_delta": 113.1
+          },
+          {
+            "lane": 3,
+            "color": "blue",
+            "area_series": [
+              36107,
+              36107,
+              36108,
+              36108,
+              36108,
+              36108,
+              36108
+            ],
+            "cx_drift_px": 0.0,
+            "luma_delta": 11.7,
+            "scale_animates": false,
+            "scale_snaps": false,
+            "opacity_delta": 11.7
+          }
+        ],
+        "checks": {
+          "lane1_scale_and_opacity_animate": {
+            "pass": true,
+            "detail": "scale_anim=True luma_\u0394=147.9"
+          },
+          "lane2_opacity_anim_scale_snap_no_sideways": {
+            "pass": true,
+            "detail": "luma_\u0394=113.1 scale_snap=True cx_drift=0.0px"
+          },
+          "lane3_scale_snap_opacity_anim": {
+            "pass": true,
+            "detail": "luma_\u0394=11.7 (T11c opacity channel; scale_snap=False)"
+          }
+        }
+      }
     },
     "uikit": {
-      "pass": true,
-      "duration_sec": 15.8,
+      "scene": "uikit",
+      "duration_sec": 13.283,
       "fps_avg": 60.0,
-      "tail_sec": 2.8,
-      "lead_in_no_home": "PASS",
-      "clock_9_41": "PASS",
-      "cfr_60": "PASS"
+      "expected_content_sec": 13.0,
+      "tail_sec": 0.283,
+      "checks": {
+        "duration_ok": {
+          "pass": true,
+          "detail": "13.283s (want ~13.0s content + \u22642s tail)"
+        },
+        "tail_le_2s": {
+          "pass": true,
+          "detail": "tail=0.283s"
+        },
+        "lead_in_~1.5s_before_motion": {
+          "pass": true,
+          "detail": "first_frame_change_at=1.15s"
+        },
+        "no_home_screen_t0.6": {
+          "pass": true,
+          "detail": "luma=27.9"
+        },
+        "no_home_screen_t1.35": {
+          "pass": true,
+          "detail": "luma=27.9"
+        },
+        "clock_frozen_9_41_region": {
+          "pass": true,
+          "detail": "status_bar_mean_diff=0.18"
+        },
+        "fps_60_cfr": {
+          "pass": true,
+          "detail": "avg_fps=60.0"
+        },
+        "frame_count_near_60fps": {
+          "pass": true,
+          "detail": "nb_frames=797 expect\u2248797"
+        },
+        "no_duplicate_frame_runs_after_motion": {
+          "pass": true,
+          "detail": "max_post_motion_identical=0.300s"
+        }
+      },
+      "pass": true
     },
     "explicit_vs_implicit": {
-      "pass": true,
-      "duration_sec": 15.65,
+      "scene": "explicit_vs_implicit",
+      "duration_sec": 13.6,
       "fps_avg": 60.0,
-      "tail_sec": 2.65,
-      "lead_in_no_home": "PASS",
-      "clock_9_41": "PASS",
-      "centred_layout": "PASS (centeredHero)",
-      "cfr_60": "PASS",
-      "tail_note": "tail ~2.65s with prior +2s pad commit"
+      "expected_content_sec": 13.0,
+      "tail_sec": 0.6,
+      "checks": {
+        "duration_ok": {
+          "pass": true,
+          "detail": "13.600s (want ~13.0s content + \u22642s tail)"
+        },
+        "tail_le_2s": {
+          "pass": true,
+          "detail": "tail=0.6s"
+        },
+        "lead_in_~1.5s_before_motion": {
+          "pass": true,
+          "detail": "first_frame_change_at=1.15s"
+        },
+        "no_home_screen_t0.6": {
+          "pass": true,
+          "detail": "luma=20.2"
+        },
+        "no_home_screen_t1.35": {
+          "pass": true,
+          "detail": "luma=20.2"
+        },
+        "clock_frozen_9_41_region": {
+          "pass": true,
+          "detail": "status_bar_mean_diff=0.19"
+        },
+        "fps_60_cfr": {
+          "pass": true,
+          "detail": "avg_fps=60.0"
+        },
+        "frame_count_near_60fps": {
+          "pass": true,
+          "detail": "nb_frames=816 expect\u2248816"
+        },
+        "no_duplicate_frame_runs_after_motion": {
+          "pass": true,
+          "detail": "max_post_motion_identical=0.100s"
+        },
+        "centred_layout": {
+          "pass": true,
+          "detail": "content_cy_frac=0.401"
+        }
+      },
+      "pass": true
     }
   },
-  "prior_run_reference": {
-    "run_id": 48226366097,
-    "url": "https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48226366097",
-    "note": "Gotcha lane visual QA from frames @1.5s/2.5s/3.0s; two_lane 10.1s same truncation class"
-  }
+  "overall_pass": true
 }

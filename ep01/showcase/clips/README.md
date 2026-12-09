@@ -4,4 +4,10 @@ Simulator recordings from **Ep01 iOS SDK Verify** (`ep01-simulator-recordings` a
 
 Layout: `run-<GITHUB_RUN_ID>/showcase_<scene>.mov`
 
+- **run-48233514148** — gotcha / uikit / explicit only (interim)
+- **run-48238008336** — all four ~13s clips (QA PASS source of truth)
+- **run-48240235039** — all four CFR-capped at 14.45s (9720fd1 tooling)
+
+CI deletes simctl `*.raw.mov` before upload; only normalized `.mov` are available.
+
 CFR H.264 @ 60 fps, frozen 9:41 status bar — see `../verification-report.json` for QA.
