@@ -79,13 +79,17 @@ RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-1}"
 GO_FILE="${SHOWCASE_RECORD_GO:-/tmp/showcase_record_go}"
 DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
 MIN_MOV_SEC="${SHOWCASE_MIN_SEC:-12.0}"
+# Wall-clock cap for CFR output (~1s pre-go + 13s content + ≤0.5s encoder slack); verifier wants ≤14.8s total.
+MAX_OUT_SEC=$(python3 -c "r=float('$RECORD_READY_SEC'); d=float('$DURATION'); print(f'{r + d + 0.45:.2f}'"))
 
 record_scene() {
   local scene="$1"
   local base="$2"
   local mov="$OUT/${base}.mov"
   local png="$OUT/${base}.png"
-  echo "== Showcase $scene (${DURATION}s content after go @ 60fps CFR, warmup ${WARMUP}s) =="
+  echo "== Showcase $scene (${DURATION}s content after go @ 60fps CFR, warmup ${WARMUP}s, max_out ${MAX_OUT_SEC}s) =="
+  RECORD_MAX_OUT_SEC="$MAX_OUT_SEC"
+  RECORD_SLEEP_EXTRA_SEC="${3:-0}"
   warm_record_with_go_file \
     "$UDID" "$BUNDLE_ID" "$DURATION" "$mov" "$GO_FILE" \
     "$WARMUP" "$RECORD_READY_SEC" \
@@ -100,8 +104,10 @@ record_scene() {
 SCENES=(gotcha uikit explicit_vs_implicit two_lane)
 for s in "${SCENES[@]}"; do
   attempt=1
-  while [[ "$attempt" -le 2 ]]; do
-    record_scene "$s" "showcase_${s}"
+  while [[ "$attempt" -le 3 ]]; do
+    extra=0
+    if [[ "$attempt" -gt 1 ]]; then extra=1.25; fi
+    record_scene "$s" "showcase_${s}" "$extra"
     mov="$OUT/showcase_${s}.mov"
     if [[ -s "$mov" ]]; then
       actual=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$mov" 2>/dev/null || echo 0)

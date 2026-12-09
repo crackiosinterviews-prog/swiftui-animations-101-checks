@@ -12,6 +12,7 @@
 // SDK5: default `withAnimation` ~0.5s bounce 0 vs explicit `.spring(0.55,1)` reference lane
 // T8a/T8b snap offset | T9a snap transaction body offset | T9b offset w/ transaction(value:) animates
 // T10 dot bouncy + badge linear 2s | T11–T11c leak fixtures | T12a–T12c value gotchas
+import Combine
 import SwiftUI
 
 enum MatrixLaunch {
