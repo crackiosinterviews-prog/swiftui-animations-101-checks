@@ -9,21 +9,28 @@ struct Ep01TwoLaneShowcaseScene: ShowcaseScene {
         ShowcaseSceneShell(
             codeLabel: "withAnimation  ·  .animation(value:)",
             subtitle: "One card layout · same spring(duration: 0.5, bounce: 0.3)",
-            stageLayout: .centeredHero(scale: 1.28)
+            stageLayout: .standard
         ) {
-            VStack(spacing: 18) {
+            Spacer(minLength: 8)
+            VStack(spacing: 16) {
                 laneLabel("withAnimation { … }", accent: ShowcaseTheme.accent)
                 LikeCardExplicitLane()
-                laneLabel(".animation(value: isLiked)", accent: ShowcaseTheme.accentSecondary)
+                laneLabel(".animation(value:)", accent: ShowcaseTheme.accentSecondary)
                 LikeCardImplicitLane()
             }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            Spacer(minLength: 8)
         }
     }
 
     private func laneLabel(_ text: String, accent: Color) -> some View {
         Text(text)
-            .font(ShowcaseTheme.mono(13))
+            .font(ShowcaseTheme.mono(12))
             .foregroundStyle(accent.opacity(0.95))
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -69,14 +76,16 @@ private struct LikeCardChrome<Director: View>: View {
     var body: some View {
         ShowcaseTheme.cardChrome {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
+                HStack(spacing: 8) {
                     Text("Design spec")
                         .font(ShowcaseTheme.rounded(17, weight: .bold))
                         .foregroundStyle(ShowcaseTheme.labelPrimary)
-                    Spacer()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 8)
                     statusChip
                 }
-                HStack(spacing: 16) {
+                HStack(alignment: .center, spacing: 12) {
                     heartCluster
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Likes")
@@ -93,10 +102,11 @@ private struct LikeCardChrome<Director: View>: View {
                         .font(ShowcaseTheme.rounded(28, weight: .bold))
                         .foregroundStyle(ShowcaseTheme.labelPrimary)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
             }
         }
+        .frame(maxWidth: .infinity)
         .overlay { director }
     }
 
@@ -117,10 +127,14 @@ private struct LikeCardChrome<Director: View>: View {
             .scaleEffect(isLiked ? Ep01AnimationConstants.heartScaleOn : 1)
             .offset(y: isLiked ? Ep01AnimationConstants.heartOffsetY : 0)
 
-        if animateHeartOnly {
-            heart.animation(Ep01AnimationConstants.reelSpring, value: isLiked)
-        } else {
-            heart
+        Group {
+            if animateHeartOnly {
+                heart.animation(Ep01AnimationConstants.reelSpring, value: isLiked)
+            } else {
+                heart
+            }
         }
+        .frame(width: 68, height: 68, alignment: .center)
+        .layoutPriority(1)
     }
 }
