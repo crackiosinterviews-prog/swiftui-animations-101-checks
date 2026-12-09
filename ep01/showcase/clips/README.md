@@ -7,6 +7,7 @@ Layout: `run-<GITHUB_RUN_ID>/showcase_<scene>.mov`
 - **run-48233514148** — gotcha / uikit / explicit only (interim)
 - **run-48238008336** — all four ~13s clips (QA PASS source of truth)
 - **run-48240235039** — all four CFR-capped at 14.45s (9720fd1 tooling)
+- **run-48256071573** — **two_lane only** (layout fix — full cards, no edge clip)
 
 CI deletes simctl `*.raw.mov` before upload; only normalized `.mov` are available.
 
