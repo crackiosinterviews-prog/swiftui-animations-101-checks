@@ -77,8 +77,8 @@ TAIL="${SHOWCASE_TAIL:-1.5}"
 WARMUP="${SHOWCASE_WARMUP_SEC:-3}"
 RECORD_READY_SEC="${SHOWCASE_RECORD_READY_SEC:-1}"
 GO_FILE="${SHOWCASE_RECORD_GO:-/tmp/showcase_record_go}"
-PAD="${SHOWCASE_RECORD_PAD:-2}"
-DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); p=float('$PAD'); print(h + r*c + t + p)")
+DURATION=$(python3 -c "h=float('$HOLD'); c=float('$CYCLE'); r=int('$REPS'); t=float('$TAIL'); print(h + r*c + t)")
+MIN_MOV_SEC="${SHOWCASE_MIN_SEC:-12.0}"
 
 record_scene() {
   local scene="$1"
@@ -97,9 +97,21 @@ record_scene() {
   sleep 1
 }
 
-SCENES=(two_lane gotcha uikit explicit_vs_implicit)
+SCENES=(gotcha uikit explicit_vs_implicit two_lane)
 for s in "${SCENES[@]}"; do
-  record_scene "$s" "showcase_${s}"
+  attempt=1
+  while [[ "$attempt" -le 2 ]]; do
+    record_scene "$s" "showcase_${s}"
+    mov="$OUT/showcase_${s}.mov"
+    if [[ -s "$mov" ]]; then
+      actual=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$mov" 2>/dev/null || echo 0)
+      if python3 -c "import sys; sys.exit(0 if float(sys.argv[1])>=float(sys.argv[2]) else 1)" "$actual" "$MIN_MOV_SEC"; then
+        break
+      fi
+      echo "WARN: $s duration ${actual}s < ${MIN_MOV_SEC}s — retry $attempt"
+    fi
+    attempt=$((attempt + 1))
+  done
 done
 
 python3 - "$OUT" "${SCENES[@]}" <<'PY'
