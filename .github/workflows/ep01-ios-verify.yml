@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    # macos-latest (arm64) hit repeated queue starvation; macos-15 has same Xcode 26.x + Pro Max sim stack on GHA.
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
