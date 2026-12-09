@@ -10,11 +10,10 @@ freeze_status_bar() {
     --wifiBars 3 2>/dev/null || true
 }
 
-sim_record_args() {
-  local -n _out=$1
-  _out=(recordVideo --codec=h264 --force)
+build_record_args() {
+  RECORD_ARGS=(recordVideo --codec=h264 --force)
   if xcrun simctl io help recordVideo 2>&1 | grep -q -- '--rate'; then
-    _out+=(--rate=60)
+    RECORD_ARGS+=(--rate=60)
   fi
 }
 
@@ -30,8 +29,7 @@ warm_record_with_go_file() {
   shift 7
   local -a launch_args=("$@")
 
-  local record_args
-  sim_record_args record_args
+  build_record_args
 
   rm -f "$go_file"
   freeze_status_bar "$udid"
@@ -40,7 +38,7 @@ warm_record_with_go_file() {
   xcrun simctl launch "$udid" "$bundle_id" -- "${launch_args[@]}" >/dev/null 2>&1 &
   sleep "$warmup_sec"
 
-  xcrun simctl io "$udid" "${record_args[@]}" "$video.raw.mov" &
+  xcrun simctl io "$udid" "${RECORD_ARGS[@]}" "$video.raw.mov" &
   local rec_pid=$!
   sleep "$ready_sec"
   touch "$go_file"
