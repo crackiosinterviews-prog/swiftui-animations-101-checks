@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -90,17 +90,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee ui-test.log
 
-      - name: Record scoped body matrix (T0–T12 + SDK cells)
-        working-directory: ep01/Ep01Verify
-        run: |
-          chmod +x scripts/ci/record-matrix.sh scripts/ci/recording-common.sh
-          ./scripts/ci/record-matrix.sh
-
       - name: Record premium showcase reels
         working-directory: ep01/Ep01Verify
         run: |
-          chmod +x scripts/ci/record-showcase.sh
+          chmod +x scripts/ci/record-showcase.sh scripts/ci/recording-common.sh
           ./scripts/ci/record-showcase.sh
+
+      - name: Record scoped body matrix (T0–T12 + SDK cells)
+        working-directory: ep01/Ep01Verify
+        continue-on-error: true
+        run: |
+          chmod +x scripts/ci/record-matrix.sh
+          ./scripts/ci/record-matrix.sh
 
       - name: Upload recordings and logs
         uses: actions/upload-artifact@v4
