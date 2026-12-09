@@ -23,36 +23,11 @@ xcodebuild -version | tee "$OUT/toolchain.txt"
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
 echo "SDK: $SDK" >> "$OUT/toolchain.txt"
 
-echo "== Pro iPhone simulator (Dynamic Island) =="
-DESTINATION=$(python3 <<'PY'
-import json, subprocess, re
-data = json.loads(subprocess.check_output(
-    ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True))
-candidates = []
-for runtime, devices in data.get("devices", {}).items():
-    if "iOS" not in runtime:
-        continue
-    m = re.search(r"iOS-(\d+)-(\d+)", runtime)
-    ver = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-    for d in devices:
-        name = d.get("name", "")
-        if not d.get("isAvailable"):
-            continue
-        if "iPhone" in name and "Pro" in name:
-            score = ver[0] * 100 + ver[1]
-            if "Pro Max" in name:
-                score += 10
-            candidates.append((score, name, d["udid"], runtime))
-if not candidates:
-    raise SystemExit("No Pro iPhone simulators found")
-candidates.sort(reverse=True)
-_, name, udid, runtime = candidates[0]
-print(f"platform=iOS Simulator,id={udid}")
-open("/tmp/showcase_sim.txt", "w").write(f"{name} ({runtime})")
-open("/tmp/showcase_udid.txt", "w").write(udid)
-PY
-)
-UDID=$(cat /tmp/showcase_udid.txt)
+echo "== iPhone simulator (EP01_SIMULATOR_DEVICE) =="
+DESTINATION=$(python3 "$(dirname "$0")/select-iphone-sim.py" --meta)
+UDID=$(cat /tmp/ep01_sim_udid.txt)
+cp /tmp/ep01_sim_meta.txt /tmp/showcase_sim.txt
+cp /tmp/ep01_sim_udid.txt /tmp/showcase_udid.txt
 echo "Simulator: $(cat /tmp/showcase_sim.txt)"
 
 xcrun simctl boot "$UDID" 2>/dev/null || true
