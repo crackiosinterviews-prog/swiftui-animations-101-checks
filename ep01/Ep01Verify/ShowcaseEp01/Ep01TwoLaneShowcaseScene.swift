@@ -39,18 +39,21 @@ private struct LikeCardExplicitLane: View {
     @State private var isLiked = false
 
     var body: some View {
-        LikeCardChrome(isLiked: isLiked, numericTransition: true) {
-            ShowcaseDirector {
+        LikeCardChrome(isLiked: isLiked, numericTransition: true)
+            .accessibilityIdentifier("ShowcaseTwoLane.Explicit.Tap")
+            .contentShape(Rectangle())
+            .onTapGesture {
                 withAnimation(Ep01AnimationConstants.reelSpring) {
                     isLiked.toggle()
                 }
             }
-        }
-        .onTapGesture {
-            withAnimation(Ep01AnimationConstants.reelSpring) {
-                isLiked.toggle()
+            .background {
+                ShowcaseDirector {
+                    withAnimation(Ep01AnimationConstants.reelSpring) {
+                        isLiked.toggle()
+                    }
+                }
             }
-        }
     }
 }
 
@@ -58,20 +61,22 @@ private struct LikeCardImplicitLane: View {
     @State private var isLiked = false
 
     var body: some View {
-        LikeCardChrome(isLiked: isLiked, animateHeartOnly: true, numericTransition: false) {
-            ShowcaseDirector {
-                isLiked.toggle()
+        LikeCardChrome(isLiked: isLiked, animateHeartOnly: true, numericTransition: false)
+            .accessibilityIdentifier("ShowcaseTwoLane.Implicit.Tap")
+            .contentShape(Rectangle())
+            .onTapGesture { isLiked.toggle() }
+            .background {
+                ShowcaseDirector {
+                    isLiked.toggle()
+                }
             }
-        }
-        .onTapGesture { isLiked.toggle() }
     }
 }
 
-private struct LikeCardChrome<Director: View>: View {
+private struct LikeCardChrome: View {
     let isLiked: Bool
     var animateHeartOnly = false
     var numericTransition = false
-    @ViewBuilder var director: Director
 
     var body: some View {
         ShowcaseTheme.cardChrome {
@@ -107,7 +112,6 @@ private struct LikeCardChrome<Director: View>: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .overlay { director }
     }
 
     private var statusChip: some View {

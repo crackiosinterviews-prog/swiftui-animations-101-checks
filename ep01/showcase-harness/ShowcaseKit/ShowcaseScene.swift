@@ -30,8 +30,11 @@ public struct ShowcaseDirector: View {
 
     public var body: some View {
         Color.clear
-            .frame(width: 0, height: 0)
+            .frame(maxWidth: .infinity, minHeight: 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
             .onAppear {
+                guard ShowcaseLaunch.autoFlip else { return }
                 guard !armed else { return }
                 armed = true
                 let start = {
