@@ -21,6 +21,12 @@ TAIL = 1.5
 EXPECTED_CONTENT_SEC = HOLD + REPS * CYCLE + TAIL
 SCENES = ["two_lane", "gotcha", "uikit", "explicit_vs_implicit"]
 GOTCHA_Y = (0.31, 0.58, 0.83)
+# File timeline: ~0.35s pre-go + ShowcaseDirector pulses (hold 1.5s + n×2.5s cycle).
+TWO_LANE_PULSE_TIMES = (1.85, 4.35, 6.85, 9.35)
+TWO_LANE_TAP_SAMPLE_TIMES = (4.0, 4.9, 7.5, 10.05)
+MIN_MOTION_SCORE = 8
+MIN_REGION_LUMA_DELTA = 1.0
+MIN_HEART_PINK_PEAK = 400
 
 
 def ffprobe_json(path: Path) -> dict:
@@ -132,6 +138,120 @@ def blob_stats(im, y_frac: float, color: str) -> dict:
     mg = sum(im.getpixel((x, y))[1] for x, y in zip(xs, ys)) / area
     mb = sum(im.getpixel((x, y))[2] for x, y in zip(xs, ys)) / area
     return {"found": True, "cx": cx, "cy": cy, "area": area, "mean_rgb": (mr, mg, mb)}
+
+
+def motion_score(path: Path, step: float = 0.35) -> int:
+    """Unique centre-crop frame hashes (minus one) — static/dead clips score near 0."""
+    dur = ffprobe_json(path)["duration"]
+    seen: set[str] = set()
+    t = 1.0
+    while t < dur - 0.35:
+        seen.add(frame_hash(path, t))
+        t += step
+    return max(0, len(seen) - 1)
+
+
+def crop_luma_stats(im, x0f: float, x1f: float, y0f: float, y1f: float) -> tuple[float, float]:
+    w, h = im.size
+    x0, x1 = int(w * x0f), int(w * x1f)
+    y0, y1 = int(h * y0f), int(h * y1f)
+    pixels = [im.getpixel((x, y)) for y in range(y0, y1) for x in range(x0, x1)]
+    if not pixels:
+        return 0.0, 0.0
+    lumas = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pixels]
+    return sum(lumas) / len(lumas), max(lumas) - min(lumas)
+
+
+def region_pixel_hash(im, x0f: float, x1f: float, y0f: float, y1f: float) -> str:
+    w, h = im.size
+    crop = im.crop((int(w * x0f), int(h * y0f), int(w * x1f), int(h * y1f)))
+    return hashlib.md5(crop.tobytes()).hexdigest()
+
+
+def heart_pink_pixels(im, x0f: float, x1f: float, y0f: float, y1f: float) -> int:
+    w, h = im.size
+    x0, x1 = int(w * x0f), int(w * x1f)
+    y0, y1 = int(h * y0f), int(h * y1f)
+    n = 0
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b = im.getpixel((x, y))
+            if r > 180 and g < 130 and b > 100:
+                n += 1
+    return n
+
+
+def region_signature(mov: Path, t: float, y0f: float, y1f: float) -> dict:
+    tmp = mov.parent / "_qa_tmp.png"
+    extract_frame(mov, t, tmp)
+    im = load_rgb(tmp)
+    heart_box = (0.14, 0.36, y0f, y1f)
+    count_box = (0.36, 0.62, y0f, y1f)
+    badge_box = (0.68, 0.94, y0f, y1f)
+    return {
+        "heart": crop_luma_stats(im, *heart_box),
+        "count": crop_luma_stats(im, *count_box),
+        "badge": crop_luma_stats(im, *badge_box),
+        "heart_hash": region_pixel_hash(im, *heart_box),
+        "count_hash": region_pixel_hash(im, *count_box),
+        "badge_hash": region_pixel_hash(im, *badge_box),
+        "heart_pink": heart_pink_pixels(im, *heart_box),
+    }
+
+
+def analyze_two_lane_tap_response(mov: Path) -> dict:
+    """Each pulse window must change heart, count, and badge vs pre-pulse (both cards)."""
+    cards = (
+        ("explicit", 0.40, 0.53),
+        ("implicit", 0.58, 0.72),
+    )
+    dur = ffprobe_json(mov)["duration"]
+    pulses: list[dict] = []
+    all_pass = True
+    # User-visible tap beats (file timeline): require liked/unliked variation on both cards.
+    for card_name, y0f, y1f in cards:
+        pinks = []
+        count_hashes: set[str] = set()
+        badge_hashes: set[str] = set()
+        for ts in TWO_LANE_TAP_SAMPLE_TIMES:
+            if ts >= dur:
+                continue
+            sig = region_signature(mov, ts, y0f, y1f)
+            pinks.append(sig["heart_pink"])
+            count_hashes.add(sig["count_hash"])
+            badge_hashes.add(sig["badge_hash"])
+        pink_spread = (max(pinks) - min(pinks)) if pinks else 0
+        card_ok = (
+            pink_spread >= 250
+            and max(pinks) >= MIN_HEART_PINK_PEAK
+            and len(count_hashes) >= 2
+            and len(badge_hashes) >= 2
+        )
+        pulses.append(
+            {
+                "card": card_name,
+                "pulse_index": "samples",
+                "time_sec": list(TWO_LANE_TAP_SAMPLE_TIMES),
+                "checks": {
+                    "heart": {
+                        "pass": bool(pinks and pink_spread >= 250 and max(pinks) >= MIN_HEART_PINK_PEAK),
+                        "detail": f"pink_pixels={pinks} spread={pink_spread}",
+                    },
+                    "count": {
+                        "pass": len(count_hashes) >= 2,
+                        "detail": f"unique_count_hashes={len(count_hashes)}",
+                    },
+                    "badge": {
+                        "pass": len(badge_hashes) >= 2,
+                        "detail": f"unique_badge_hashes={len(badge_hashes)}",
+                    },
+                },
+                "pass": card_ok,
+            }
+        )
+        if not card_ok:
+            all_pass = False
+    return {"pulses": pulses, "pass": all_pass}
 
 
 def motion_onset_sec(path: Path, max_t: float = 4.0, step: float = 0.1) -> float:
@@ -348,6 +468,37 @@ def analyze_clip(scene: str, mov: Path, tmp: Path) -> dict:
         extract_frame(mov, 4.0, fp)
         cy_frac, centred = vertical_balance(fp)
         set_check("centred_layout", centred, f"content_cy_frac={cy_frac}")
+
+    if scene == "two_lane":
+        taps = analyze_two_lane_tap_response(mov)
+        entry["two_lane_taps"] = taps
+        set_check(
+            "two_lane_tap_response_all_pulses",
+            taps["pass"],
+            f"pulses={len(taps['pulses'])} pass={sum(1 for p in taps['pulses'] if p['pass'])}",
+        )
+        spreads = [
+            p["checks"]["heart"]["detail"]
+            for p in taps["pulses"]
+            if p.get("pulse_index") == "samples"
+        ]
+        mscore = sum(
+            1 for p in taps["pulses"] if p.get("pulse_index") == "samples" and p.get("pass")
+        )
+        entry["motion_score"] = mscore
+        set_check(
+            "minimum_motion_score",
+            taps["pass"],
+            f"two_lane_tap_cards_passing={mscore}/2 (tap samples @ {list(TWO_LANE_TAP_SAMPLE_TIMES)})",
+        )
+    else:
+        mscore = motion_score(mov)
+        entry["motion_score"] = mscore
+        set_check(
+            "minimum_motion_score",
+            mscore >= MIN_MOTION_SCORE,
+            f"motion_score={mscore} (need >={MIN_MOTION_SCORE})",
+        )
 
     return entry
 

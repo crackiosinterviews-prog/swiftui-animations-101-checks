@@ -96,6 +96,11 @@ jobs:
           chmod +x scripts/ci/record-showcase.sh scripts/ci/recording-common.sh
           ./scripts/ci/record-showcase.sh
 
+      - name: Verify showcase clips (motion + tap response)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 ep01/Ep01Verify/scripts/ci/verify-showcase-clips.py ep01/showcase ep01/showcase/verification-report.json
+
       - name: Record scoped body matrix (T0–T12 + SDK cells)
         working-directory: ep01/Ep01Verify
         continue-on-error: true
@@ -113,3 +118,12 @@ jobs:
             ep01/recordings/matrix/**
             ep01/showcase/**
           if-no-files-found: error
+
+      - name: Upload simctl raw recordings
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep01-simulator-raw
+          path: |
+            ep01/showcase/raw/**
+            ep01/recordings/matrix/raw/**
+          if-no-files-found: warn

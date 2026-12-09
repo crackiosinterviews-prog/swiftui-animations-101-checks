@@ -38,10 +38,17 @@ warm_record_with_go_file() {
   xcrun simctl launch "$udid" "$bundle_id" -- "${launch_args[@]}" >/dev/null 2>&1 &
   sleep "$warmup_sec"
 
-  xcrun simctl io "$udid" "${RECORD_ARGS[@]}" "$video.raw.mov" &
+  local raw_path="$video.raw.mov"
+  if [[ -n "${RECORD_RAW_DIR:-}" ]]; then
+    mkdir -p "$RECORD_RAW_DIR"
+    raw_path="${RECORD_RAW_DIR}/$(basename "${video%.mov}").raw.mov"
+    rm -f "$raw_path"
+  fi
+
+  xcrun simctl io "$udid" "${RECORD_ARGS[@]}" "$raw_path" &
   local rec_pid=$!
   local i=0
-  while [[ ! -s "$video.raw.mov" ]] && [[ "$i" -lt 40 ]]; do
+  while [[ ! -s "$raw_path" ]] && [[ "$i" -lt 40 ]]; do
     sleep 0.25
     i=$((i + 1))
   done
@@ -54,8 +61,7 @@ warm_record_with_go_file() {
   wait "$rec_pid" 2>/dev/null || true
   sleep 0.75
 
-  normalize_recording_cfr "$video.raw.mov" "$video" "${RECORD_MAX_OUT_SEC:-}"
-  rm -f "$video.raw.mov"
+  normalize_recording_cfr "$raw_path" "$video" "${RECORD_MAX_OUT_SEC:-}"
 }
 
 normalize_recording_cfr() {

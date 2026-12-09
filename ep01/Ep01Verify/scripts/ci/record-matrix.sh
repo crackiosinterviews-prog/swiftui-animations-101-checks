@@ -4,7 +4,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 MATRIX_DIR="$REPO_ROOT/ep01/recordings/matrix"
-mkdir -p "$MATRIX_DIR"
+RAW_MATRIX="$MATRIX_DIR/raw"
+mkdir -p "$MATRIX_DIR" "$RAW_MATRIX"
+export RECORD_RAW_DIR="$RAW_MATRIX"
 # shellcheck source=recording-common.sh
 source "$(dirname "$0")/recording-common.sh"
 

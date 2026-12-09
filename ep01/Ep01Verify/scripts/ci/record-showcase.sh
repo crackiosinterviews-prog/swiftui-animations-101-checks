@@ -4,7 +4,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 OUT="$REPO_ROOT/ep01/showcase"
-mkdir -p "$OUT"
+RAW_OUT="$OUT/raw"
+mkdir -p "$OUT" "$RAW_OUT"
+export RECORD_RAW_DIR="$RAW_OUT"
 # shellcheck source=recording-common.sh
 source "$(dirname "$0")/recording-common.sh"
 

@@ -9,6 +9,6 @@ Layout: `run-<GITHUB_RUN_ID>/showcase_<scene>.mov`
 - **run-48240235039** — all four CFR-capped at 14.45s (9720fd1 tooling)
 - **run-48256071573** — **two_lane only** (layout fix — full cards, no edge clip)
 
-CI deletes simctl `*.raw.mov` before upload; only normalized `.mov` are available.
+Normalized CFR clips are `showcase_<scene>.mov`. Simctl captures are `raw/showcase_<scene>.raw.mov` (also in the `ep01-simulator-raw` Actions artifact).
 
 CFR H.264 @ 60 fps, frozen 9:41 status bar — see `../verification-report.json` for QA.
