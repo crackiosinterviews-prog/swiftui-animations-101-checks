@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,14 @@ jobs:
           chmod +x scripts/ci/select-xcode.sh
           ./scripts/ci/select-xcode.sh
           ls -la /Applications/Xcode*.app || true
+          mkdir -p ../showcase
+          {
+            echo "runs-on: ${{ runner.os }} ${{ runner.name }}"
+            echo "runner: ${{ runner.name }}"
+            xcodebuild -version
+            xcrun --sdk iphonesimulator --show-sdk-version
+            xcrun simctl list runtimes available | grep -i ios | head -8
+          } | tee ../showcase/ci-environment.txt
 
       - name: Generate project and build Ep01Verify
         working-directory: ep01/Ep01Verify

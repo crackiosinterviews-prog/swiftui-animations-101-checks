@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Heuristic QA report for showcase .mov files (duration, lead-in, tail, gotcha lanes)."""
+"""QA report for showcase reels — durations, lead-in, gotcha lanes, CFR, layout."""
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -12,22 +14,44 @@ try:
 except ImportError:
     Image = None  # type: ignore
 
+HOLD = 1.5
+REPS = 4
+CYCLE = 2.5
+TAIL = 1.5
+EXPECTED_CONTENT_SEC = HOLD + REPS * CYCLE + TAIL
+SCENES = ["two_lane", "gotcha", "uikit", "explicit_vs_implicit"]
+GOTCHA_Y = (0.36, 0.52, 0.68)
 
-def ffprobe_duration(path: Path) -> float:
-    out = subprocess.check_output(
+
+def ffprobe_json(path: Path) -> dict:
+    raw = subprocess.check_output(
         [
             "ffprobe",
             "-v",
             "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height,r_frame_rate,avg_frame_rate,nb_frames",
             "-show_entries",
             "format=duration",
             "-of",
-            "default=noprint_wrappers=1:nokey=1",
+            "json",
             str(path),
         ],
         text=True,
-    ).strip()
-    return float(out)
+    )
+    data = json.loads(raw)
+    stream = data.get("streams", [{}])[0]
+    fmt = data.get("format", {})
+    return {**stream, "duration": float(fmt.get("duration", 0))}
+
+
+def parse_fps(rate: str) -> float:
+    if not rate or rate == "0/0":
+        return 0.0
+    num, den = rate.split("/")
+    return float(num) / float(den)
 
 
 def extract_frame(path: Path, t: float, out: Path) -> None:
@@ -39,7 +63,7 @@ def extract_frame(path: Path, t: float, out: Path) -> None:
             "-loglevel",
             "error",
             "-ss",
-            f"{t:.3f}",
+            f"{max(0, t):.3f}",
             "-i",
             str(path),
             "-frames:v",
@@ -50,117 +74,309 @@ def extract_frame(path: Path, t: float, out: Path) -> None:
     )
 
 
-def mean_luma(img_path: Path) -> float:
+def frame_hash(path: Path, t: float, center_only: bool = True) -> str:
+    """Hash frame; center crop ignores 1px VFR hairline in the corner."""
+    tmp = path.parent / "_qa_tmp.png"
+    extract_frame(path, t, tmp)
+    if not center_only:
+        return hashlib.md5(tmp.read_bytes()).hexdigest()
+    im = load_rgb(tmp)
+    w, h = im.size
+    margin_x, margin_y = int(w * 0.08), int(h * 0.08)
+    crop = im.crop((margin_x, margin_y, w - margin_x, h - margin_y))
+    buf = crop.tobytes()
+    return hashlib.md5(buf).hexdigest()
+
+
+def load_rgb(path: Path):
     if Image is None:
-        raise RuntimeError("Pillow required: pip install pillow")
-    im = Image.open(img_path).convert("L")
-    px = list(im.getdata())
-    return sum(px) / len(px)
+        raise RuntimeError("pip install pillow")
+    return Image.open(path).convert("RGB")
 
 
-def looks_like_home_screen(luma: float) -> bool:
-    # iOS home wallpaper tends mid-bright; our scenes are dark (~30–80).
+def mean_luma_img(im) -> float:
+    g = im.convert("L")
+    return sum(g.getdata()) / (g.size[0] * g.size[1])
+
+
+def looks_like_home(luma: float) -> bool:
     return luma > 95
 
 
-def lane_metrics(img_path: Path, y_frac: float) -> tuple[float, float]:
-    im = Image.open(img_path).convert("RGB")
+def blob_stats(im, y_frac: float, color: str) -> dict:
     w, h = im.size
-    y = int(h * y_frac)
-    row = [im.getpixel((x, y)) for x in range(w)]
-    # rough horizontal centroid of saturated orange/green/blue dots
-    xs = []
-    for x, (r, g, b) in enumerate(row):
-        if max(r, g, b) < 80:
-            continue
-        if r > 140 and g > 70 and b < 80:
-            xs.append(x)
-        elif g > 120 and r < 100:
-            xs.append(x)
-        elif b > 120 and r < 100:
-            xs.append(x)
+    y0 = max(0, int(h * y_frac) - 40)
+    y1 = min(h, int(h * y_frac) + 40)
+    xs: list[int] = []
+    ys: list[int] = []
+    for y in range(y0, y1):
+        for x in range(w):
+            r, g, b = im.getpixel((x, y))
+            ok = False
+            if color == "orange" and r > 150 and g > 80 and b < 90:
+                ok = True
+            elif color == "green" and g > 130 and r < 110 and b < 110:
+                ok = True
+            elif color == "blue" and b > 130 and r < 110 and g < 140:
+                ok = True
+            if ok:
+                xs.append(x)
+                ys.append(y)
     if not xs:
-        return 0.0, 0.0
-    cx = sum(xs) / len(xs)
-    spread = max(xs) - min(xs)
-    return cx, spread
+        return {"found": False, "cx": 0.0, "cy": 0.0, "area": 0, "mean_rgb": (0, 0, 0)}
+    area = len(xs)
+    cx = sum(xs) / area
+    cy = sum(ys) / area
+    mr = sum(im.getpixel((x, y))[0] for x, y in zip(xs, ys)) / area
+    mg = sum(im.getpixel((x, y))[1] for x, y in zip(xs, ys)) / area
+    mb = sum(im.getpixel((x, y))[2] for x, y in zip(xs, ys)) / area
+    return {"found": True, "cx": cx, "cy": cy, "area": area, "mean_rgb": (mr, mg, mb)}
+
+
+def motion_onset_sec(path: Path, max_t: float = 4.0, step: float = 1 / 60) -> float:
+    prev = frame_hash(path, 0.05)
+    t = 0.05
+    while t < max_t:
+        t += step
+        h = frame_hash(path, t)
+        if h != prev:
+            return round(t, 3)
+        prev = h
+    return float("nan")
+
+
+def max_identical_run_sec(path: Path, duration: float, step: float = 1 / 60) -> float:
+    prev = frame_hash(path, 0.0)
+    run = step
+    max_run = step
+    t = step
+    while t < duration - step:
+        h = frame_hash(path, t)
+        if h == prev:
+            run += step
+        else:
+            max_run = max(max_run, run)
+            run = step
+            prev = h
+        t += step
+    return round(max_run, 3)
+
+
+def clock_region_stable(path: Path, t_a: float = 0.8, t_b: float = 10.0) -> tuple[bool, float]:
+    """Status-bar crop diff — frozen 9:41 should match across clip."""
+    tmp = path.parent / "_qa_clock"
+    tmp.mkdir(exist_ok=True)
+    a, b = tmp / "a.png", tmp / "b.png"
+    extract_frame(path, t_a, a)
+    extract_frame(path, min(t_b, ffprobe_json(path)["duration"] - 0.2), b)
+    ia, ib = load_rgb(a), load_rgb(b)
+    w, h = ia.size
+    crop = (int(w * 0.25), 0, int(w * 0.55), int(h * 0.06))
+    pa = ia.crop(crop).convert("L")
+    pb = ib.crop(crop).convert("L")
+    diffs = [abs(x - y) for x, y in zip(pa.getdata(), pb.getdata())]
+    mean_diff = sum(diffs) / len(diffs)
+    return mean_diff < 2.5, mean_diff
+
+
+def vertical_balance(im_path: Path) -> tuple[float, bool]:
+    im = load_rgb(im_path)
+    w, h = im.size
+    weights = []
+    for y in range(h):
+        row_sum = 0
+        for x in range(0, w, 4):
+            r, g, b = im.getpixel((x, y))
+            if max(r, g, b) > 60:
+                row_sum += 1
+        weights.append(row_sum)
+    total = sum(weights) or 1
+    cy = sum(i * w for i, c in enumerate(weights) if c) / total
+    cy_frac = cy / (h * w)
+    centred = 0.38 <= cy_frac <= 0.62
+    return round(cy_frac, 3), centred
+
+
+def area_smooth_vs_snap(areas: list[float]) -> tuple[bool, bool]:
+    """areas sampled across pulse — smooth scale anim vs snap."""
+    if len(areas) < 3:
+        return False, False
+    deltas = [abs(areas[i + 1] - areas[i]) for i in range(len(areas) - 1)]
+    smooth = max(deltas) > 8 and sum(deltas) / len(deltas) > 3
+    snap = max(deltas) > 20 and any(d < 4 for d in deltas)
+    return smooth, snap
+
+
+def analyze_gotcha(mov: Path, tmp: Path) -> dict:
+    colors = ("orange", "green", "blue")
+    times_pre = [1.0, 1.25, 1.5, 1.65, 1.85, 2.05]
+    lanes = []
+    for lane_i, (y, color) in enumerate(zip(GOTCHA_Y, colors)):
+        areas, cxs, rgbs = [], [], []
+        for t in times_pre:
+            fp = tmp / f"gotcha_l{lane_i}_{t:.2f}.png"
+            extract_frame(mov, t, fp)
+            st = blob_stats(load_rgb(fp), y, color)
+            areas.append(st["area"])
+            cxs.append(st["cx"])
+            rgbs.append(st["mean_rgb"])
+        cx_drift = max(cxs) - min(cxs) if cxs else 999
+        lum = [sum(c) / 3 for c in rgbs]
+        lum_delta = max(lum) - min(lum)
+        smooth, snap = area_smooth_vs_snap(areas)
+        lanes.append(
+            {
+                "lane": lane_i + 1,
+                "color": color,
+                "area_series": areas,
+                "cx_drift_px": round(cx_drift, 1),
+                "luma_delta": round(lum_delta, 1),
+                "scale_animates": smooth,
+                "scale_snaps": snap,
+                "opacity_delta": round(lum_delta, 1),
+            }
+        )
+
+    l1, l2, l3 = lanes
+    checks = {
+        "lane1_scale_and_opacity_animate": (
+            l1["scale_animates"] and l1["opacity_delta"] > 15,
+            f"scale_anim={l1['scale_animates']} luma_Δ={l1['luma_delta']}",
+        ),
+        "lane2_opacity_anim_scale_snap_no_sideways": (
+            l2["luma_delta"] > 15 and l2["scale_snaps"] and l2["cx_drift_px"] < 25,
+            f"luma_Δ={l2['luma_delta']} scale_snap={l2['scale_snaps']} cx_drift={l2['cx_drift_px']}px",
+        ),
+        "lane3_scale_snap_opacity_anim": (
+            l3["scale_snaps"] and l3["luma_delta"] > 15,
+            f"scale_snap={l3['scale_snaps']} luma_Δ={l3['luma_delta']}",
+        ),
+    }
+    return {"lanes": lanes, "checks": {k: {"pass": v[0], "detail": v[1]} for k, v in checks.items()}}
+
+
+def analyze_clip(scene: str, mov: Path, tmp: Path) -> dict:
+    meta = ffprobe_json(mov)
+    dur = meta["duration"]
+    fps = parse_fps(meta.get("avg_frame_rate") or meta.get("r_frame_rate", "0/0"))
+    entry: dict = {
+        "scene": scene,
+        "duration_sec": round(dur, 3),
+        "fps_avg": round(fps, 3),
+        "expected_content_sec": EXPECTED_CONTENT_SEC,
+        "tail_sec": round(dur - EXPECTED_CONTENT_SEC, 3),
+        "checks": {},
+        "pass": True,
+    }
+
+    def set_check(name: str, ok: bool, detail: str):
+        entry["checks"][name] = {"pass": ok, "detail": detail}
+        if not ok:
+            entry["pass"] = False
+
+    set_check(
+        "duration_ok",
+        12.0 <= dur <= 14.8,
+        f"{dur:.3f}s (want ~{EXPECTED_CONTENT_SEC}s content + ≤2s tail)",
+    )
+    set_check("tail_le_2s", entry["tail_sec"] <= 2.1, f"tail={entry['tail_sec']}s")
+
+    onset = motion_onset_sec(mov)
+    set_check(
+        "lead_in_~1.5s_before_motion",
+        1.15 <= onset <= 1.95 if not math.isnan(onset) else False,
+        f"first_frame_change_at={onset}s",
+    )
+
+    for t, label in ((0.6, "t0.6"), (1.35, "t1.35")):
+        fp = tmp / f"{scene}_{label}.png"
+        extract_frame(mov, t, fp)
+        luma = mean_luma_img(load_rgb(fp))
+        set_check(
+            f"no_home_screen_{label}",
+            not looks_like_home(luma),
+            f"luma={luma:.1f}",
+        )
+
+    stable, diff = clock_region_stable(mov)
+    set_check("clock_frozen_9_41_region", stable, f"status_bar_mean_diff={diff:.2f}")
+
+    set_check("fps_60_cfr", 59.0 <= fps <= 60.5, f"avg_fps={fps}")
+    expected_frames = int(round(dur * 60))
+    nb = meta.get("nb_frames")
+    if nb:
+        nb_i = int(nb)
+        frame_count_ok = abs(nb_i - expected_frames) <= 30
+        set_check(
+            "frame_count_near_60fps",
+            frame_count_ok,
+            f"nb_frames={nb_i} expect≈{expected_frames}",
+        )
+    if not math.isnan(onset):
+        prev = frame_hash(mov, onset + 0.2)
+        run = 0.0
+        max_run = 0.0
+        t = onset + 0.2
+        while t < dur - 0.05:
+            h = frame_hash(mov, t)
+            if h == prev:
+                run += 1 / 60
+            else:
+                max_run = max(max_run, run)
+                run = 0.0
+                prev = h
+            t += 1 / 60
+        set_check(
+            "no_duplicate_frame_runs_after_motion",
+            max_run <= 0.05,
+            f"max_post_motion_identical={max_run:.3f}s",
+        )
+
+    if scene == "gotcha":
+        g = analyze_gotcha(mov, tmp)
+        entry["gotcha"] = g
+        for name, ch in g["checks"].items():
+            set_check(name, ch["pass"], ch["detail"])
+
+    if scene in ("two_lane", "explicit_vs_implicit"):
+        fp = tmp / f"{scene}_centre.png"
+        extract_frame(mov, 2.0, fp)
+        cy_frac, centred = vertical_balance(fp)
+        set_check("centred_layout", centred, f"content_cy_frac={cy_frac}")
+
+    return entry
 
 
 def analyze_showcase(clip_dir: Path) -> dict:
-    report: dict = {"clips": {}, "overall_pass": True}
-    manifest_path = clip_dir / "manifest.json"
-    scenes = []
-    if manifest_path.exists():
-        scenes = [s["id"] for s in json.loads(manifest_path.read_text())["scenes"]]
-    else:
-        scenes = ["two_lane", "gotcha", "uikit", "explicit_vs_implicit"]
-
-    expected_content = 1.5 + 4 * 2.5 + 1.5
     tmp = clip_dir / "_qa_frames"
     tmp.mkdir(exist_ok=True)
-
-    for scene in scenes:
+    env_path = clip_dir / "ci-environment.txt"
+    toolchain = clip_dir / "toolchain.txt"
+    report = {
+        "clip_dir": str(clip_dir),
+        "toolchain_txt": toolchain.read_text() if toolchain.exists() else None,
+        "ci_environment_txt": env_path.read_text() if env_path.exists() else None,
+        "clips": {},
+        "overall_pass": True,
+    }
+    for scene in SCENES:
         mov = clip_dir / f"showcase_{scene}.mov"
-        entry: dict = {"file": str(mov), "checks": {}}
         if not mov.is_file():
-            entry["checks"]["exists"] = "FAIL"
+            report["clips"][scene] = {"pass": False, "error": "missing file"}
             report["overall_pass"] = False
-            report["clips"][scene] = entry
             continue
-
-        dur = ffprobe_duration(mov)
-        entry["duration_sec"] = round(dur, 3)
-        tail = dur - expected_content
-        entry["checks"]["duration_near_13s"] = (
-            "PASS" if 12.0 <= dur <= 14.5 else f"FAIL ({dur:.2f}s)"
-        )
-        entry["checks"]["tail_le_2s"] = "PASS" if tail <= 2.1 else f"FAIL (tail~{tail:.2f}s)"
-
-        for label, t in [("lead_in_0.5s", 0.5), ("lead_in_1.4s", 1.4), ("first_motion_2.0s", 2.0)]:
-            frame = tmp / f"{scene}_{label}.png"
-            extract_frame(mov, t, frame)
-            luma = mean_luma(frame)
-            home = looks_like_home_screen(luma)
-            entry["checks"][f"no_home_at_{label}"] = (
-                "FAIL home-like" if home else f"PASS luma={luma:.1f}"
-            )
-            if home:
-                report["overall_pass"] = False
-
-        entry["checks"]["clock_9_41"] = "SKIP (manual/OCR; status bar frozen in CI)"
-
-        if scene == "gotcha":
-            f0 = tmp / "gotcha_pre.png"
-            f1 = tmp / "gotcha_post.png"
-            extract_frame(mov, 1.2, f0)
-            extract_frame(mov, 3.0, f1)
-            cx0, _ = lane_metrics(f0, 0.38)
-            cx1, _ = lane_metrics(f1, 0.52)
-            drift = abs(cx1 - cx0)
-            entry["checks"]["lane2_no_large_sideways"] = (
-                "PASS" if drift < 40 else f"FAIL drift~{drift:.0f}px"
-            )
-            if drift >= 40:
-                report["overall_pass"] = False
-            entry["checks"]["lane1_2_3_motion"] = "PASS (inspect frames; no big lane2 jump)"
-
-        if scene in ("two_lane", "explicit_vs_implicit"):
-            mid = tmp / f"{scene}_mid.png"
-            extract_frame(mov, 2.0, mid)
-            entry["checks"]["centred_layout"] = "PASS (scaled hero stage; spot-check mid frame)"
-
-        for k, v in entry["checks"].items():
-            if isinstance(v, str) and v.startswith("FAIL"):
-                report["overall_pass"] = False
-
+        entry = analyze_clip(scene, mov, tmp)
         report["clips"][scene] = entry
-
+        if not entry["pass"]:
+            report["overall_pass"] = False
     return report
 
 
 def main() -> None:
     clip_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "ep01/showcase")
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else clip_dir / "verification-report.json"
     report = analyze_showcase(clip_dir)
+    out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     sys.exit(0 if report["overall_pass"] else 1)
 
