@@ -36,7 +36,11 @@ while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
   cd "$ROOT"
   set_runner "$label"
   git add "$WF"
-  git commit -m "ci: ep06 record attempt $attempt on $label" || git commit --allow-empty -m "ci: ep06 record attempt $attempt on $label"
+  if git diff --quiet "$WF"; then
+    git commit --allow-empty -m "ci: ep06 record attempt $attempt on $label (no-op)"
+  else
+    git commit -m "ci: ep06 record attempt $attempt on $label"
+  fi
   git push -u origin "$BRANCH"
   sleep 25
   run_id=$(gh run list --repo "$REPO" --branch "$BRANCH" --workflow ep06-ios-record.yml --limit 1 --json databaseId -q '.[0].databaseId')
