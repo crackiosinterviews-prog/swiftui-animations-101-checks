@@ -32,11 +32,13 @@ jobs:
           fetch-depth: 0
 
       - name: Verify tools
-        timeout-minutes: 20
+        timeout-minutes: 5
         run: |
           if ! command -v ffmpeg >/dev/null; then
-            export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_SOURCE=1
-            brew install --force-bottle ffmpeg
+            echo "Installing static ffmpeg (no Homebrew bottle on macos-15-intel)"
+            curl -fsSL https://evermeet.cx/ffmpeg/getrelease/zip -o /tmp/ffmpeg.zip
+            unzip -o -j /tmp/ffmpeg.zip -d /usr/local/bin
+            chmod +x /usr/local/bin/ffmpeg
           fi
           ffmpeg -version | head -1
           python3 --version
