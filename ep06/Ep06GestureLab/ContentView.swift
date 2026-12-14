@@ -224,10 +224,10 @@ struct GestureLab: View {
                 .accessibilityIdentifier("gesture.target")
 
             card
-                .contentShape(RoundedRectangle(cornerRadius: 17))
-                .gesture(dragGesture)
                 .offset(x: x)
                 .rotationEffect(.degrees(Double(x / trackLimit) * 3))
+                .contentShape(RoundedRectangle(cornerRadius: 17))
+                .gesture(dragGesture)
                 .accessibilityLabel("Drag card")
                 .accessibilityIdentifier("gesture.card")
 
@@ -342,6 +342,7 @@ struct CompareLanes: View {
                 Capsule().fill(ice.opacity(0.10)).frame(width: trackLimit * 2 + 112, height: 110)
                 laneCard("SWIFTUI")
                     .offset(x: base + drag.width)
+                    .contentShape(RoundedRectangle(cornerRadius: 16))
                     .gesture(
                         DragGesture(minimumDistance: 1, coordinateSpace: .named("lane"))
                             .updating($drag) { v, state, transaction in
@@ -362,7 +363,6 @@ struct CompareLanes: View {
                                 }
                             }
                     )
-                    .contentShape(RoundedRectangle(cornerRadius: 16))
                     .accessibilityIdentifier("lane.swiftui.card")
                     .accessibilityValue("\(Int(base.rounded()))")
                 if let finger {

@@ -8,6 +8,8 @@ RUN_ID="${GITHUB_RUN_ID:-local}"
 OUT="${EP06_CLIP_OUT:-$REPO_ROOT/ep06/clips/run-$RUN_ID}"
 export EP06_SIMULATOR_DEVICE="${EP06_SIMULATOR_DEVICE:-iPhone 17 Pro Max}"
 QA="$REPO_ROOT/ep06/qa_sim_clip.py"
+APP_ID="com.crackiosinterviews.Ep06GestureLab"
+SHOT_RETRIES="${EP06_SHOT_RETRIES:-3}"
 
 SHOTS="${EP06_SHOTS:-testShot01_HookFlickLands testShot02_SnapBack testShot03_TeleportBug testShot04_CompareLanes testShot05_SlowDragThenFlick testShot06_ProjectionReveal}"
 
@@ -35,26 +37,73 @@ xcodebuild -project Ep06GestureLab.xcodeproj -scheme Ep06GestureLab \
   CODE_SIGNING_ALLOWED=NO \
   build-for-testing 2>&1 | tee "$OUT/build-for-testing.log" | tail -20
 
+reset_sim_apps() {
+  xcrun simctl terminate "$UDID" "$APP_ID" 2>/dev/null || true
+  xcrun simctl terminate "$UDID" com.apple.test.Ep06GestureLabUITests.xctrunner 2>/dev/null || true
+  sleep 2
+}
+
+is_ax_flake() {
+  local log="$1"
+  grep -qE "AX loaded notification|failed to initialize for UI testing" "$log" 2>/dev/null
+}
+
+run_one_test() {
+  local shot="$1"
+  xcodebuild -project Ep06GestureLab.xcodeproj -scheme Ep06GestureLab \
+    -destination "id=$UDID" -derivedDataPath .dd \
+    CODE_SIGNING_ALLOWED=NO \
+    -only-testing:"Ep06GestureLabUITests/Ep06GestureLabUITests/$shot" \
+    test-without-building > "$OUT/raw/$shot.log" 2>&1
+}
+
+echo "== Warmup UI test runner (no recording) =="
+if ! run_one_test testShot01_HookFlickLands; then
+  if is_ax_flake "$OUT/raw/testShot01_HookFlickLands.log"; then
+    echo "Warmup hit AX flake — rebooting simulator"
+    xcrun simctl shutdown "$UDID" 2>/dev/null || true
+    sleep 2
+    xcrun simctl boot "$UDID"
+    xcrun simctl bootstatus "$UDID" -b
+    reset_sim_apps
+    run_one_test testShot01_HookFlickLands || true
+  fi
+fi
+reset_sim_apps
+
 for SHOT in $SHOTS; do
   RAW="$OUT/raw/$SHOT.mov"
   NORM="$OUT/$SHOT.mov"
-  echo "== Recording $SHOT =="
-  xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RAW" &
-  REC=$!
-  sleep 1.0
-  if xcodebuild -project Ep06GestureLab.xcodeproj -scheme Ep06GestureLab \
-      -destination "id=$UDID" -derivedDataPath .dd \
-      CODE_SIGNING_ALLOWED=NO \
-      -only-testing:"Ep06GestureLabUITests/Ep06GestureLabUITests/$SHOT" \
-      test-without-building > "$OUT/raw/$SHOT.log" 2>&1; then
-    STATUS=0
-  else
-    STATUS=1
-    tail -40 "$OUT/raw/$SHOT.log" || true
+  attempt=1
+  STATUS=1
+  while [ "$attempt" -le "$SHOT_RETRIES" ]; do
+    echo "== Recording $SHOT (attempt $attempt/$SHOT_RETRIES) =="
+    rm -f "$RAW" "$NORM"
+    xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RAW" &
+    REC=$!
+    sleep 2.0
+    if run_one_test "$SHOT"; then
+      STATUS=0
+    else
+      STATUS=1
+      tail -40 "$OUT/raw/$SHOT.log" || true
+    fi
+    sleep 0.5
+    kill -INT "$REC" 2>/dev/null || true
+    wait "$REC" 2>/dev/null || true
+
+  if [ "$STATUS" -eq 0 ]; then
+    break
   fi
-  sleep 0.5
-  kill -INT "$REC" 2>/dev/null || true
-  wait "$REC" 2>/dev/null || true
+  if is_ax_flake "$OUT/raw/$SHOT.log" && [ "$attempt" -lt "$SHOT_RETRIES" ]; then
+    echo "AX flake on $SHOT — retrying after simulator reset"
+    reset_sim_apps
+    attempt=$((attempt + 1))
+    continue
+  fi
+  break
+  done
+
   if [ "$STATUS" -ne 0 ]; then
     echo "FAIL $SHOT (test failed — see $OUT/raw/$SHOT.log)"
     exit 1
@@ -63,6 +112,7 @@ for SHOT in $SHOTS; do
     -vf "fps=60,scale=1080:-2:flags=lanczos,format=yuv420p" \
     -c:v libx264 -crf 14 -preset slow -r 60 -fps_mode cfr -an "$NORM"
   python3 "$QA" "$NORM" | tee "$OUT/$SHOT.qa.txt"
+  reset_sim_apps
 done
 
 echo "All shots recorded: normalized in $OUT, raw in $OUT/raw"
