@@ -362,7 +362,7 @@ struct CompareLanes: View {
                                 }
                             }
                     )
-                    .accessibilityElement(children: .ignore)
+                    .contentShape(RoundedRectangle(cornerRadius: 16))
                     .accessibilityIdentifier("lane.swiftui.card")
                     .accessibilityValue("\(Int(base.rounded()))")
                 if let finger {
