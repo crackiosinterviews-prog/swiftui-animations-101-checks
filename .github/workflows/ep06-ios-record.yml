@@ -1,0 +1,85 @@
+name: Ep06 iOS Simulator Record
+
+on:
+  push:
+    branches:
+      - cursor/ep06-gesture-springs-sim
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 120
+    env:
+      EP06_PIN_XCODE: "26.3"
+      EP06_SIMULATOR_DEVICE: "iPhone 17 Pro Max"
+      EP06_CLIP_OUT: ${{ github.workspace }}/ep06/clips/run-${{ github.run_id }}-${{ matrix.runs-on == 'macos-15-intel' && 'intel' || 'latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Install tools
+        run: |
+          brew install ffmpeg || true
+          command -v ffmpeg
+
+      - name: Select Xcode 26.3
+        working-directory: ep06/Ep06GestureLab
+        env:
+          EP01_PIN_XCODE: ${{ env.EP06_PIN_XCODE }}
+        run: |
+          chmod +x scripts/ci/select-xcode.sh
+          ./scripts/ci/select-xcode.sh
+
+      - name: Record Ep06 shots
+        working-directory: ep06/Ep06GestureLab
+        run: |
+          chmod +x record_shots.sh
+          ./record_shots.sh
+
+      - name: Write SOURCE.txt
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          OUT="${EP06_CLIP_OUT}"
+          {
+            echo "ci_run_id=${{ github.run_id }}"
+            echo "ci_run_url=${RUN_URL}"
+            echo "workflow_matrix_runs_on=${{ matrix.runs-on }}"
+            echo "commit_sha=${{ github.sha }}"
+            echo "simulator_device=${EP06_SIMULATOR_DEVICE}"
+            echo "xcode_pin=${EP06_PIN_XCODE}"
+            echo "shots=all six SIM shots (testShot01..06)"
+          } > "$OUT/SOURCE.txt"
+
+      - name: Upload clips (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep06-sim-clips-${{ matrix.runs-on }}-${{ github.run_id }}
+          path: |
+            ep06/clips/run-${{ github.run_id }}-**/
+          if-no-files-found: warn
+
+      - name: Commit clips (intel runner only)
+        if: matrix.runs-on == 'macos-15-intel' && success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ep06/clips/run-${{ github.run_id }}-intel
+          if git diff --staged --quiet; then
+            echo "No clips to commit"
+            exit 0
+          fi
+          git commit -m "ep06: simulator clips from Actions run ${{ github.run_id }}"
+          git push origin HEAD:${{ github.ref_name }}
