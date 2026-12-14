@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: ep06-ios-record-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   record:
@@ -32,9 +32,15 @@ jobs:
           fetch-depth: 0
 
       - name: Install tools
+        timeout-minutes: 5
         run: |
-          brew install ffmpeg || true
-          command -v ffmpeg
+          if command -v ffmpeg >/dev/null; then
+            echo "ffmpeg already on PATH"
+          else
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
+          fi
+          ffmpeg -version | head -1
+          python3 --version
 
       - name: Select Xcode 26.3
         working-directory: ep06/Ep06GestureLab
@@ -58,7 +64,7 @@ jobs:
           {
             echo "ci_run_id=${{ github.run_id }}"
             echo "ci_run_url=${RUN_URL}"
-            echo "workflow_matrix_runs_on=macos-latest"
+            echo "workflow_matrix_runs_on=macos-15-intel"
             echo "commit_sha=${{ github.sha }}"
             echo "simulator_device=${EP06_SIMULATOR_DEVICE}"
             echo "xcode_pin=${EP06_PIN_XCODE}"
