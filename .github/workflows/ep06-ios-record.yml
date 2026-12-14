@@ -51,7 +51,7 @@ jobs:
           {
             echo "ci_run_id=${{ github.run_id }}"
             echo "ci_run_url=${RUN_URL}"
-            echo "workflow_matrix_runs_on=macos-15-intel"
+            echo "workflow_matrix_runs_on=macos-14"
             echo "commit_sha=${{ github.sha }}"
             echo "simulator_device=${EP06_SIMULATOR_DEVICE}"
             echo "xcode_pin=${EP06_PIN_XCODE}"
