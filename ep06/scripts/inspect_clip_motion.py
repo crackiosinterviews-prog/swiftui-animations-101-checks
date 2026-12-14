@@ -14,7 +14,7 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
 
 def main() -> None:
     clip = Path(sys.argv[1])
-  out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else clip.parent / f"{clip.stem}_frames"
+    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else clip.parent / f"{clip.stem}_frames"
     out_dir.mkdir(parents=True, exist_ok=True)
     probe = json.loads(
         run(
