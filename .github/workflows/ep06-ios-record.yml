@@ -5,6 +5,9 @@ on:
     branches:
       - cursor/ep06-gesture-springs-sim
   workflow_dispatch:
+  schedule:
+    # Retry when GitHub macOS capacity is tight (UTC).
+    - cron: "0 */4 * * *"
 
 permissions:
   contents: write
@@ -12,7 +15,7 @@ permissions:
 
 jobs:
   record:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 120
     env:
       EP06_PIN_XCODE: "26.3"
@@ -51,7 +54,7 @@ jobs:
           {
             echo "ci_run_id=${{ github.run_id }}"
             echo "ci_run_url=${RUN_URL}"
-            echo "workflow_matrix_runs_on=macos-14"
+            echo "workflow_matrix_runs_on=macos-15-intel"
             echo "commit_sha=${{ github.sha }}"
             echo "simulator_device=${EP06_SIMULATOR_DEVICE}"
             echo "xcode_pin=${EP06_PIN_XCODE}"
@@ -64,7 +67,7 @@ jobs:
         with:
           name: ep06-sim-clips-intel-${{ github.run_id }}
           path: |
-            ep06/clips/run-${{ github.run_id }}-**/
+            ep06/clips/run-${{ github.run_id }}/**
           if-no-files-found: warn
 
       - name: Commit clips
