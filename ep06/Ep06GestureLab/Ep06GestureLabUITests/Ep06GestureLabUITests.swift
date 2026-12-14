@@ -17,7 +17,12 @@ final class Ep06GestureLabUITests: XCTestCase {
     private func launch(_ scene: String, showTarget: Bool? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-Scene", scene, "-Director", "1"]
-        if let showTarget { app.launchArguments += ["-ShowTarget", showTarget ? "1" : "0"] }
+        app.launchEnvironment["Scene"] = scene
+        app.launchEnvironment["Director"] = "1"
+        if let showTarget {
+            app.launchArguments += ["-ShowTarget", showTarget ? "1" : "0"]
+            app.launchEnvironment["ShowTarget"] = showTarget ? "1" : "0"
+        }
         app.launch()
         return app
     }
@@ -40,6 +45,7 @@ final class Ep06GestureLabUITests: XCTestCase {
         let app = launch("hook")
         let card = app.descendants(matching: .any)["gesture.card"]
         XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["gesture.mode.caption"].label, "BASE + LIVE DRAG")
         let base = app.staticTexts["gesture.base.value"]
         XCTAssertEqual(int(base), 0)
         pause(1.0)

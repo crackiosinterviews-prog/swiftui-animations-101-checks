@@ -13,6 +13,16 @@ import UIKit
 let release = Animation.spring(duration: 0.6, bounce: 0.2)
 let trackLimit: CGFloat = 120
 
+/// Match UIKit lane deceleration when `predictedEndTranslation` ≈ translation (common in XCUITest flicks).
+func projectedCarry(translation: CGFloat, predicted: CGFloat, velocity: CGFloat) -> CGFloat {
+    if abs(predicted - translation) > 2 { return predicted }
+    if abs(velocity) > 50 {
+        let rate = UIScrollView.DecelerationRate.normal.rawValue
+        return translation + (velocity / 1000) * rate / (1 - rate)
+    }
+    return translation
+}
+
 // MARK: - Director mode (launch arguments)
 //
 //   -Scene hook       one card, Throw & keep, landing ring hidden (for the guess)
@@ -264,7 +274,11 @@ struct GestureLab: View {
 
     /// S3 / S7: predict, clamp to the track, spring the base with the same animation as the reset.
     private func settle(_ v: DragGesture.Value) {
-        let p = base + v.predictedEndTranslation.width
+        let carry = projectedCarry(
+            translation: v.translation.width,
+            predicted: v.predictedEndTranslation.width,
+            velocity: v.velocity.width)
+        let p = base + carry
         let target = min(max(p, -trackLimit), trackLimit)
         landing = target
         withAnimation(release) {
@@ -299,6 +313,7 @@ struct GestureLab: View {
             Text("\(Int(value.rounded()))")
                 .foregroundStyle(.white)
                 .accessibilityIdentifier(id)
+                .accessibilityValue("\(Int(value.rounded()))")
         }
         .font(.system(size: 10, weight: .bold, design: .monospaced))
         .padding(.horizontal, 9)
@@ -337,7 +352,11 @@ struct CompareLanes: View {
                             .onChanged { finger = $0.location }
                             .onEnded { v in
                                 withAnimation(.easeOut(duration: 0.25)) { finger = nil }
-                                let p = base + v.predictedEndTranslation.width
+                                let carry = projectedCarry(
+                                    translation: v.translation.width,
+                                    predicted: v.predictedEndTranslation.width,
+                                    velocity: v.velocity.width)
+                                let p = base + carry
                                 withAnimation(release) {
                                     base = min(max(p, -trackLimit), trackLimit)
                                 }
@@ -470,6 +489,19 @@ final class ThrowLaneView: UIView {
 
 /// Map XCUITest `launchArguments` (e.g. `-Scene hook`) into UserDefaults before SwiftUI loads.
 enum LaunchConfig {
+    static func apply() {
+        if let scene = ProcessInfo.processInfo.environment["Scene"] {
+            UserDefaults.standard.set(scene, forKey: "Scene")
+        }
+        if let director = ProcessInfo.processInfo.environment["Director"] {
+            UserDefaults.standard.set(director == "1", forKey: "Director")
+        }
+        if let show = ProcessInfo.processInfo.environment["ShowTarget"] {
+            UserDefaults.standard.set(show == "1", forKey: "ShowTarget")
+        }
+        applyFromProcessArguments()
+    }
+
     static func applyFromProcessArguments() {
         let args = ProcessInfo.processInfo.arguments
         var i = 0
@@ -494,7 +526,7 @@ enum LaunchConfig {
 @main
 struct Ep06GestureLabApp: App {
     init() {
-        LaunchConfig.applyFromProcessArguments()
+        LaunchConfig.apply()
     }
 
     var body: some Scene {
