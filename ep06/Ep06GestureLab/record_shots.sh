@@ -135,7 +135,8 @@ for SHOT in $SHOTS; do
     *) TRIM_SEC=10 ;;
   esac
   python3 "$TRIM" "$NORM" "$TRIM_SEC" 1.0 | tee -a "$OUT/$SHOT.trim.txt"
-  python3 "$QA" "$NORM" | tee "$OUT/$SHOT.qa.txt"
+  TRIM_START=$(sed -n 's/.*start=\([0-9.]*\)s.*/\1/p' "$OUT/$SHOT.trim.txt" | tail -1)
+  python3 "$QA" "$NORM" --raw "$RAW" --trim-start "$TRIM_START" --trim-duration "$TRIM_SEC" | tee "$OUT/$SHOT.qa.txt"
   reset_sim_apps
 done
 
