@@ -36,10 +36,9 @@ jobs:
         continue-on-error: true
         uses: FedericoCarboni/setup-ffmpeg@v3
 
-      - name: Install FFmpeg (Homebrew fallback)
+      - name: Setup FFmpeg (2nd attempt)
         if: steps.setup_ffmpeg.outcome == 'failure'
-        timeout-minutes: 25
-        run: brew install ffmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
 
       - name: Verify tools
         timeout-minutes: 5
