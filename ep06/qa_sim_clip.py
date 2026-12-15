@@ -36,7 +36,7 @@ for i, m in enumerate(moving):
     per_sec[i // 60] = per_sec.get(i // 60, 0) + int(m)
 dense_secs = [s for s, c in per_sec.items() if c >= 4]
 print(f"frames {len(scores)}, moving {sum(moving)}, dense_secs {len(dense_secs)}")
-if sum(moving) < 12 or not dense_secs:
+if sum(moving) < 20 or len(dense_secs) < 2:
     print("FAIL no motion (dead tap?)"); ok = False
 if dense_secs:
     a_sec, b_sec = min(dense_secs), max(dense_secs)
