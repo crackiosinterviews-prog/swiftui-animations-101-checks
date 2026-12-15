@@ -128,7 +128,7 @@ for SHOT in $SHOTS; do
   case "$SHOT" in
     testShot01_HookFlickLands) TRIM_SEC=10.5 ;;
     testShot02_SnapBack) TRIM_SEC=7 ;;
-    testShot03_TeleportBug) TRIM_SEC=7 ;;
+    testShot03_TeleportBug) TRIM_SEC=10 ;;
     testShot04_CompareLanes) TRIM_SEC=8 ;;
     testShot05_SlowDragThenFlick) TRIM_SEC=9.5 ;;
     testShot06_ProjectionReveal) TRIM_SEC=8 ;;

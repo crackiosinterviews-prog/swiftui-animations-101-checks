@@ -39,17 +39,24 @@ def motion_profile(clip: Path):
 def find_action_start(per_sec: dict[int, int]) -> int:
     if not per_sec:
         return 0
-    max_sec = max(per_sec)
+    # Ignore simulator/xcodebuild tail noise when locating the gesture burst.
+    max_sec = max(0, max(per_sec) - 12)
     best_start, best_sum = 0, 0
     for s in range(max_sec + 1):
         window = sum(per_sec.get(s + k, 0) for k in range(3))
         if window > best_sum:
             best_sum = window
             best_start = s
-    for s in range(best_start, min(best_start + 5, max_sec + 1)):
+    threshold = max(3, int(best_sum * 0.85))
+    earliest = best_start
+    for s in range(max_sec + 1):
+        if sum(per_sec.get(s + k, 0) for k in range(3)) >= threshold:
+            earliest = s
+            break
+    for s in range(earliest, min(earliest + 5, max_sec + 1)):
         if per_sec.get(s, 0) >= 3:
             return s
-    return best_start
+    return earliest
 
 
 def main():
