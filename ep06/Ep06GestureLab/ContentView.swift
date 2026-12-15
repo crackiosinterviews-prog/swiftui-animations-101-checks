@@ -416,6 +416,8 @@ final class ThrowLaneView: UIView {
   private var animator: UIViewPropertyAnimator?
   private var restX: CGFloat = -trackLimit
   private var isDraggingCard = false
+  private var lastDragPoint = CGPoint.zero
+  private var lastDragTime: TimeInterval = 0
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -487,6 +489,8 @@ final class ThrowLaneView: UIView {
     animator?.stopAnimation(true)
     startCenter = card.center
     dragOrigin = point
+    lastDragPoint = point
+    lastDragTime = touch.timestamp
     touchDot.alpha = 1
     touchDot.center = point
   }
@@ -497,13 +501,18 @@ final class ThrowLaneView: UIView {
     let dx = point.x - dragOrigin.x
     card.center = CGPoint(x: startCenter.x + dx, y: startCenter.y)
     touchDot.center = point
+    lastDragPoint = point
+    lastDragTime = touch.timestamp
   }
 
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
     guard isDraggingCard, let touch = touches.first else { return }
     isDraggingCard = false
     UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-    finishThrow(velocity: touch.velocity(in: self))
+    let point = touch.location(in: self)
+    let dt = max(0.001, touch.timestamp - lastDragTime)
+    let vx = (point.x - lastDragPoint.x) / CGFloat(dt)
+    finishThrow(velocity: CGPoint(x: vx, y: 0))
   }
 
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
