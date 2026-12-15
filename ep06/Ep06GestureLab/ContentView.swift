@@ -408,44 +408,57 @@ struct UIKitThrowLane: UIViewRepresentable {
 }
 
 final class ThrowLaneView: UIView {
-    // Keep the hosting controller alive so its SwiftUI view keeps rendering.
-    private let host = UIHostingController(rootView: AnyView(laneCard("UIKIT")))
-    private var card: UIView { host.view }
-    private let touchDot = UIView()
-    private var startCenter = CGPoint.zero
-    private var animator: UIViewPropertyAnimator?
-    private var restX: CGFloat = -trackLimit
+  private let card = UIView()
+  private let touchDot = UIView()
+  private var startCenter = CGPoint.zero
+  private var animator: UIViewPropertyAnimator?
+  private var restX: CGFloat = -trackLimit
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = UIColor(red: 0.05, green: 0.13, blue: 0.20, alpha: 1)
-        card.backgroundColor = .clear
-        card.bounds = CGRect(x: 0, y: 0, width: 112, height: 90)
-        card.isAccessibilityElement = true
-        card.accessibilityIdentifier = "lane.uikit.card"
-        addSubview(card)
-        touchDot.bounds = CGRect(x: 0, y: 0, width: 34, height: 34)
-        touchDot.layer.cornerRadius = 17
-        touchDot.backgroundColor = UIColor.white.withAlphaComponent(0.85)
-        touchDot.layer.borderColor = UIColor(red: 0.72, green: 0.94, blue: 1, alpha: 1).cgColor
-        touchDot.layer.borderWidth = 3
-        touchDot.alpha = 0
-        touchDot.isUserInteractionEnabled = false
-        addSubview(touchDot)
-        card.accessibilityValue = "\(Int(restX))"
-        // SwiftUI subviews inside the hosting view steal XCTest/UI touches unless the lane
-        // owns hit-testing and the pan recognizer is on the container.
-        card.isUserInteractionEnabled = false
-        isUserInteractionEnabled = true
-        addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
-    }
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    let ice = UIColor(red: 0.72, green: 0.94, blue: 1, alpha: 1)
+    backgroundColor = UIColor(red: 0.05, green: 0.13, blue: 0.20, alpha: 1)
+    card.bounds = CGRect(x: 0, y: 0, width: 112, height: 90)
+    card.backgroundColor = UIColor(red: 0.08, green: 0.20, blue: 0.30, alpha: 1)
+    card.layer.cornerRadius = 16
+    card.layer.borderColor = ice.withAlphaComponent(0.75).cgColor
+    card.layer.borderWidth = 1.4
+    card.isAccessibilityElement = true
+    card.accessibilityIdentifier = "lane.uikit.card"
+    let title = UILabel()
+    title.text = "UIKIT"
+    title.font = .monospacedSystemFont(ofSize: 11, weight: .black)
+    title.textColor = ice
+    title.translatesAutoresizingMaskIntoConstraints = false
+    let flick = UILabel()
+    flick.text = "Flick →"
+    flick.font = .systemFont(ofSize: 16, weight: .black)
+    flick.textColor = .white
+    flick.translatesAutoresizingMaskIntoConstraints = false
+    card.addSubview(title)
+    card.addSubview(flick)
+    NSLayoutConstraint.activate([
+      title.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+      title.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
+      flick.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
+      flick.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+    ])
+    addSubview(card)
+    touchDot.bounds = CGRect(x: 0, y: 0, width: 34, height: 34)
+    touchDot.layer.cornerRadius = 17
+    touchDot.backgroundColor = UIColor.white.withAlphaComponent(0.85)
+    touchDot.layer.borderColor = ice.cgColor
+    touchDot.layer.borderWidth = 3
+    touchDot.alpha = 0
+    touchDot.isUserInteractionEnabled = false
+    addSubview(touchDot)
+    syncAccessibilityValue()
+    card.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
+  }
 
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard isUserInteractionEnabled, !isHidden, alpha > 0.01 else { return nil }
-        guard bounds.contains(point) else { return nil }
-        if card.frame.contains(point) { return self }
-        return nil
-    }
+  private func syncAccessibilityValue() {
+    card.accessibilityValue = "\(Int(restX.rounded()))"
+  }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
@@ -492,7 +505,7 @@ final class ThrowLaneView: UIView {
             animator.startAnimation()
             self.animator = animator
             restX = x
-            card.accessibilityValue = "\(Int(x.rounded()))"
+            syncAccessibilityValue()
         default:
             break
         }
