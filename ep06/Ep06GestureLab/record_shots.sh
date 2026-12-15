@@ -8,6 +8,7 @@ RUN_ID="${GITHUB_RUN_ID:-local}"
 OUT="${EP06_CLIP_OUT:-$REPO_ROOT/ep06/clips/run-$RUN_ID}"
 export EP06_SIMULATOR_DEVICE="${EP06_SIMULATOR_DEVICE:-iPhone 17 Pro Max}"
 QA="$REPO_ROOT/ep06/qa_sim_clip.py"
+TRIM="$REPO_ROOT/ep06/trim_sim_clip.py"
 APP_ID="com.crackiosinterviews.Ep06GestureLab"
 SHOT_RETRIES="${EP06_SHOT_RETRIES:-3}"
 
