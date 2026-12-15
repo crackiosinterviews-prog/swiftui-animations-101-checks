@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: ep06-ios-record-${{ github.ref }}
-  cancel-in-progress: true
+  # macOS runners can sit queued 15+ minutes; cancelling in-progress aborts those waits.
+  cancel-in-progress: false
 
 jobs:
   record:
