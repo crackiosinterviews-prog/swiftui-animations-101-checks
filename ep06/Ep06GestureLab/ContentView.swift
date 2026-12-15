@@ -419,6 +419,8 @@ final class UIKitLaneBridge {
 }
 
 private struct UIKitLaneRow: View {
+    @GestureState(resetTransaction: Transaction(animation: release))
+    private var liveDrag = CGSize.zero
     @State private var restX: CGFloat = -trackLimit
     @State private var finger: CGPoint?
     @State private var bridge = UIKitLaneBridge()
@@ -427,13 +429,17 @@ private struct UIKitLaneRow: View {
         ZStack {
             UIKitThrowLane(bridge: bridge) { restX = $0 }
                 .frame(height: 210)
-            Color.clear
-                .contentShape(Rectangle())
-                .accessibilityIdentifier("lane.uikit.card")
-                .accessibilityValue("\(Int(restX.rounded()))")
+            // XCTest drives DragGesture on StaticText-like laneCard, not Color.clear (Other).
+            laneCard("UIKIT")
+                .opacity(0.02)
+                .offset(x: restX + liveDrag.width)
+                .contentShape(RoundedRectangle(cornerRadius: 16))
                 .gesture(
-                    DragGesture(minimumDistance: 1)
-                        .onChanged { v in
+                    DragGesture(minimumDistance: 1, coordinateSpace: .named("uikitLane"))
+                        .updating($liveDrag) { v, state, transaction in
+                            state = v.translation
+                            transaction.isContinuous = true
+                            transaction.tracksVelocity = true
                             finger = v.location
                             bridge.drag(
                                 translationX: v.translation.width,
@@ -448,12 +454,15 @@ private struct UIKitLaneRow: View {
                             ) { restX = $0 }
                         }
                 )
+                .accessibilityIdentifier("lane.uikit.card")
+                .accessibilityValue("\(Int(restX.rounded()))")
             if let finger {
                 Circle().fill(Color.white.opacity(0.85)).frame(width: 34, height: 34)
                     .overlay(Circle().stroke(ice, lineWidth: 3))
                     .position(finger).allowsHitTesting(false)
             }
         }
+        .coordinateSpace(name: "uikitLane")
         .frame(height: 210)
     }
 }
