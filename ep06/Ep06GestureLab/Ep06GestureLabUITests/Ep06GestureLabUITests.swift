@@ -103,7 +103,7 @@ final class Ep06GestureLabUITests: XCTestCase {
         XCTAssertTrue(uikit.waitForExistence(timeout: 5))
         XCTAssertTrue(swiftui.waitForExistence(timeout: 5))
         pause(1.0)
-        drag(uikit, dx: 70, velocity: XCUIGestureVelocity(1400))
+        drag(uikit, dx: 70, press: 0.12, velocity: XCUIGestureVelocity(1400))
         pause(1.6)
         drag(swiftui, dx: 70, velocity: XCUIGestureVelocity(1400))
         pause(1.8)

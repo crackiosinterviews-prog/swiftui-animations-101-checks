@@ -336,6 +336,7 @@ struct CompareLanes: View {
             laneLabel("UIKIT · UIPanGestureRecognizer + UISpringTimingParameters")
             UIKitThrowLane()
                 .frame(height: 210)
+                .contentShape(Rectangle())
                 .clipShape(RoundedRectangle(cornerRadius: 22))
             laneLabel("SWIFTUI · @GestureState + tracksVelocity")
             ZStack {
@@ -423,18 +424,21 @@ final class ThrowLaneView: UIView {
     card.layer.cornerRadius = 16
     card.layer.borderColor = ice.withAlphaComponent(0.75).cgColor
     card.layer.borderWidth = 1.4
-    card.isAccessibilityElement = true
-    card.accessibilityIdentifier = "lane.uikit.card"
+    card.isUserInteractionEnabled = false
+    isAccessibilityElement = true
+    accessibilityIdentifier = "lane.uikit.card"
     let title = UILabel()
     title.text = "UIKIT"
     title.font = .monospacedSystemFont(ofSize: 11, weight: .black)
     title.textColor = ice
     title.translatesAutoresizingMaskIntoConstraints = false
+    title.isAccessibilityElement = false
     let flick = UILabel()
     flick.text = "Flick →"
     flick.font = .systemFont(ofSize: 16, weight: .black)
     flick.textColor = .white
     flick.translatesAutoresizingMaskIntoConstraints = false
+    flick.isAccessibilityElement = false
     card.addSubview(title)
     card.addSubview(flick)
     NSLayoutConstraint.activate([
@@ -453,11 +457,18 @@ final class ThrowLaneView: UIView {
     touchDot.isUserInteractionEnabled = false
     addSubview(touchDot)
     syncAccessibilityValue()
-    card.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
+    // XCUITest flicks are routed to the lane container, not the nested card view.
+    let pan = UIPanGestureRecognizer(target: self, action: #selector(pan(_:)))
+    addGestureRecognizer(pan)
+  }
+
+  override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+    guard isUserInteractionEnabled, !isHidden, alpha > 0.01, bounds.contains(point) else { return nil }
+    return card.frame.contains(point) ? self : nil
   }
 
   private func syncAccessibilityValue() {
-    card.accessibilityValue = "\(Int(restX.rounded()))"
+    accessibilityValue = "\(Int(restX.rounded()))"
   }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
