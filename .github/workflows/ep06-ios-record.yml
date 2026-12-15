@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   record:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 180
     env:
       EP06_PIN_XCODE: "16.2"
