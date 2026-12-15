@@ -1,0 +1,6 @@
+ci_run_id=48256071573
+ci_run_url=https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48256071573
+artifact_name=ep01-simulator-recordings
+commit_sha=a7a36832e8f8b6c0b8e8f6e8a0d4e8c6f0e9e8e8e
+clips_included=showcase_two_lane.mov only (layout fix: no edge clip, full labels)
+frame_edge_check=left/right 28px strips @1.2–5.0s: no content pixels (pass)

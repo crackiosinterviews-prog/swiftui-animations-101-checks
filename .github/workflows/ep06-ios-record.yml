@@ -1,0 +1,103 @@
+name: Ep06 iOS Simulator Record
+
+on:
+  push:
+    branches:
+      - cursor/ep06-gesture-springs-sim
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */4 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ep06-ios-record-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    env:
+      EP06_PIN_XCODE: "16.2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Select Xcode 16.x
+        env:
+          EP01_PIN_XCODE: ${{ env.EP06_PIN_XCODE }}
+        run: |
+          set -euo pipefail
+          chmod +x ep06/Ep06GestureLab/scripts/ci/select-xcode.sh
+          ep06/Ep06GestureLab/scripts/ci/select-xcode.sh
+
+      - name: Ensure iPhone 16 Pro (iOS 18) simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          RUNTIME_ID=$(xcrun simctl list runtimes available -j | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["runtimes"]
+          ios = [r for r in runtimes if r.get("isAvailable") and r.get("platform") == "iOS" and str(r.get("version", "")).startswith("18")]
+          ios.sort(key=lambda r: r.get("version", ""), reverse=True)
+          print(ios[0]["identifier"] if ios else "")')
+          if [ -z "$RUNTIME_ID" ]; then
+            echo "No iOS 18 simulator runtime installed on this runner." >&2
+            xcrun simctl list runtimes available >&2
+            exit 1
+          fi
+          TYPE_ID=$(xcrun simctl list devicetypes -j | python3 -c '
+          import json, sys
+          types = json.load(sys.stdin)["devicetypes"]
+          print(next(t["identifier"] for t in types if t.get("name") == "iPhone 16 Pro"))')
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          d = json.load(sys.stdin)["devices"]
+          for rt, devs in sorted(d.items(), reverse=True):
+            if not re.search(r"iOS-18-", rt):
+              continue
+            for x in devs:
+              if x.get("name") == "iPhone 16 Pro" and x.get("isAvailable"):
+                print(x["udid"]); sys.exit(0)
+          print("")')
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl create "Ep06 iPhone 16 Pro" "$TYPE_ID" "$RUNTIME_ID")
+            echo "Created simulator $UDID"
+          else
+            echo "Reusing simulator $UDID"
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "runtime=$RUNTIME_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Record Ep06 raw clips (mac_record.sh)
+        env:
+          EP06_SIM_UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/ep06-record
+          ln -sfn "$GITHUB_WORKSPACE" ~/ep06-record/repo
+          chmod +x ep06/mac_record.sh
+          ep06/mac_record.sh
+      - name: Stage outputs for artifact upload
+        if: always()
+        run: |
+          set -euo pipefail
+          DEST="$GITHUB_WORKSPACE/ep06/ci-out/${{ github.run_id }}"
+          mkdir -p "$DEST"
+          if [ -d "$HOME/ep06-record/out" ]; then
+            cp -R "$HOME/ep06-record/out/." "$DEST/"
+          fi
+          ls -laR "$DEST" || true
+
+      - name: Upload ep06-raw artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep06-raw
+          path: ep06/ci-out/${{ github.run_id }}/**
+          if-no-files-found: warn

@@ -1,0 +1,6 @@
+ci_run_id=48238008336
+ci_run_url=https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48238008336
+artifact_name=ep01-simulator-recordings
+commit_sha=9f097974ff6255d07a35a109b7909085f6f92329
+clips_included=all four showcase scenes (~13s, two_lane 13.85s)
+qa_overall_pass=true per verification-report.json

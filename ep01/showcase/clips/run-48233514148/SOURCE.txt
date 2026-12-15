@@ -1,0 +1,6 @@
+ci_run_id=48233514148
+ci_run_url=https://github.com/crackiosinterviews-prog/swiftui-animations-101-checks/actions/runs/48233514148
+artifact_name=ep01-simulator-recordings
+commit_sha=8bff7b47c62a95dbff2de6594451c5d147397313
+clips_included=showcase_gotcha.mov, showcase_uikit.mov, showcase_explicit_vs_implicit.mov
+note=two_lane from this run was truncated (8.8s); omitted — see newer run under clips/
