@@ -52,7 +52,11 @@ is_ax_flake() {
 # Xcode sometimes sits 20s+ on waitForExistence; simctl then trims the wrong window.
 is_slow_launch() {
   local log="$1"
-  grep -qE "Waiting ([2-9][0-9]|[1-9][0-9]{2,})\.[0-9]+s for" "$log" 2>/dev/null
+  grep -qE "Waiting ([2-9][0-9]|[1-9][0-9]{2,})\.[0-9]+s for" "$log" 2>/dev/null && return 0
+  # waitForExistence timeout is 5s in logs, but t= may be 30s+ before the first Press.
+  grep -E "Press \"(gesture\.card|lane\.(uikit|swiftui)\.card)\"" "$log" 2>/dev/null \
+    | head -1 | grep -qE "t =[[:space:]]+[2-9][0-9]\." && return 0
+  return 1
 }
 
 run_one_test() {
