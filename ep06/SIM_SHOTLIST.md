@@ -35,7 +35,7 @@ The QA gate doesn't replace looking.
 
 ## Checks per clip (all must pass before editing)
 1. `record_shots.sh` shows the test passed. The assertions check that the card actually moved, the landing is within ±120 pt, and the drag is back to 0.
-2. `qa_sim_clip.py` passes: full decode, 60/1 fps, at least 20 moving frames, and no freeze over 2.5 s between the first and last motion.
+2. `qa_sim_clip.py` passes: full decode and 60/1 fps on the normalized clip; at least 20 moving raw simctl frames (timestamped, sparse VFR) in the trim window; no freeze over 2.5 s between dense motion on the normalized clip.
 3. A human steps through the normalized clip frame by frame against the "What must visibly move" column. Keep the raw `.mov` next to the normalized clip.
 4. The clip carries no audio. Narration comes from the ElevenLabs take already in the rough cut.
 
