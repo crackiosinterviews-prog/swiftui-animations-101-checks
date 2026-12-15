@@ -406,15 +406,22 @@ final class UIKitLaneBridge {
     func drag(translationX: CGFloat, finger: CGPoint) {
         view?.applyExternalDrag(translationX: translationX, finger: finger)
     }
-    func end(velocityX: CGFloat, onRest: @escaping (CGFloat) -> Void) {
-        view?.applyExternalEnd(velocityX: velocityX, onRest: onRest)
+    func end(
+        translationX: CGFloat, predictedX: CGFloat, velocityX: CGFloat,
+        onRest: @escaping (CGFloat) -> Void
+    ) {
+        view?.applyExternalEnd(
+            translationX: translationX,
+            predictedX: predictedX,
+            velocityX: velocityX,
+            onRest: onRest)
     }
 }
 
 private struct UIKitLaneRow: View {
     @State private var restX: CGFloat = -trackLimit
     @State private var finger: CGPoint?
-    private let bridge = UIKitLaneBridge()
+    @State private var bridge = UIKitLaneBridge()
 
     var body: some View {
         ZStack {
@@ -434,7 +441,11 @@ private struct UIKitLaneRow: View {
                         }
                         .onEnded { v in
                             withAnimation(.easeOut(duration: 0.25)) { finger = nil }
-                            bridge.end(velocityX: v.velocity.width) { restX = $0 }
+                            bridge.end(
+                                translationX: v.translation.width,
+                                predictedX: v.predictedEndTranslation.width,
+                                velocityX: v.velocity.width
+                            ) { restX = $0 }
                         }
                 )
             if let finger {
@@ -528,11 +539,28 @@ final class ThrowLaneView: UIView {
     touchDot.center = finger
   }
 
-  func applyExternalEnd(velocityX: CGFloat, onRest: @escaping (CGFloat) -> Void) {
+  func applyExternalEnd(
+    translationX: CGFloat, predictedX: CGFloat, velocityX: CGFloat,
+    onRest: @escaping (CGFloat) -> Void
+  ) {
     guard isDraggingCard else { return }
     isDraggingCard = false
     UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-    finishThrow(velocity: CGPoint(x: velocityX, y: 0))
+    let carry = projectedCarry(
+      translation: translationX, predicted: predictedX, velocity: velocityX)
+    let restAtStart = startCenter.x - bounds.midX
+    let x = min(max(restAtStart + carry, -trackLimit), trackLimit)
+    let target = CGPoint(x: bounds.midX + x, y: card.center.y)
+    let dx = target.x - card.center.x
+    let rel = CGVector(
+      dx: abs(dx) > 1 ? velocityX / dx : 0,
+      dy: 0)
+    let spring = UISpringTimingParameters(dampingRatio: 0.8, initialVelocity: rel)
+    let animator = UIViewPropertyAnimator(duration: 0.6, timingParameters: spring)
+    animator.addAnimations { self.card.center = target }
+    animator.startAnimation()
+    self.animator = animator
+    restX = x
     onRest(restX)
     onRestXChange?(restX)
   }
