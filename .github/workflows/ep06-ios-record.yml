@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   record:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 180
     env:
       EP06_PIN_XCODE: "16.2"
@@ -83,19 +83,21 @@ jobs:
           ln -sfn "$GITHUB_WORKSPACE" ~/ep06-record/repo
           chmod +x ep06/mac_record.sh
           ep06/mac_record.sh
-          cp ~/ep06-record/out/summary.txt "$GITHUB_WORKSPACE/ep06/summary-${{ github.run_id }}.txt" || true
+      - name: Stage outputs for artifact upload
+        if: always()
+        run: |
+          set -euo pipefail
+          DEST="$GITHUB_WORKSPACE/ep06/ci-out/${{ github.run_id }}"
+          mkdir -p "$DEST"
+          if [ -d "$HOME/ep06-record/out" ]; then
+            cp -R "$HOME/ep06-record/out/." "$DEST/"
+          fi
+          ls -laR "$DEST" || true
 
       - name: Upload ep06-raw artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ep06-raw
-          path: |
-            ~/ep06-record/out/raw/*.mov
-            ~/ep06-record/out/summary.txt
-            ~/ep06-record/out/release_log*.txt
-            ~/ep06-record/out/raw/*.log
-            ~/ep06-record/out/toolchain.txt
-            ~/ep06-record/out/build.log
-            ~/ep06-record/out/warmup*.log
+          path: ep06/ci-out/${{ github.run_id }}/**
           if-no-files-found: warn
