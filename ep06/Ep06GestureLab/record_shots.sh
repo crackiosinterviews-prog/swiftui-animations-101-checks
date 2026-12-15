@@ -57,16 +57,29 @@ run_one_test() {
     test-without-building > "$OUT/raw/$shot.log" 2>&1
 }
 
+WARMUP_LOG="$OUT/warmup.log"
 echo "== Warmup UI test runner (no recording) =="
-if ! run_one_test testShot01_HookFlickLands; then
-  if is_ax_flake "$OUT/raw/testShot01_HookFlickLands.log"; then
+if ! xcodebuild -project Ep06GestureLab.xcodeproj -scheme Ep06GestureLab \
+    -destination "id=$UDID" -derivedDataPath .dd \
+    CODE_SIGNING_ALLOWED=NO \
+    -only-testing:"Ep06GestureLabUITests/Ep06GestureLabUITests/testWarmup_LaunchDirector" \
+    test-without-building > "$WARMUP_LOG" 2>&1; then
+  if is_ax_flake "$WARMUP_LOG"; then
     echo "Warmup hit AX flake — rebooting simulator"
     xcrun simctl shutdown "$UDID" 2>/dev/null || true
     sleep 2
     xcrun simctl boot "$UDID"
     xcrun simctl bootstatus "$UDID" -b
     reset_sim_apps
-    run_one_test testShot01_HookFlickLands || true
+    xcodebuild -project Ep06GestureLab.xcodeproj -scheme Ep06GestureLab \
+      -destination "id=$UDID" -derivedDataPath .dd \
+      CODE_SIGNING_ALLOWED=NO \
+      -only-testing:"Ep06GestureLabUITests/Ep06GestureLabUITests/testWarmup_LaunchDirector" \
+      test-without-building > "$WARMUP_LOG" 2>&1 || true
+  else
+    tail -30 "$WARMUP_LOG" || true
+    echo "Warmup failed (non-AX)"
+    exit 1
   fi
 fi
 reset_sim_apps

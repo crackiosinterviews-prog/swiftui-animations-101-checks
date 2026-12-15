@@ -40,10 +40,20 @@ final class Ep06GestureLabUITests: XCTestCase {
 
     private func pause(_ s: TimeInterval) { Thread.sleep(forTimeInterval: s) }
 
+    private func id(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).element(boundBy: 0)
+    }
+
+    /// Boots XCTest + accessibility without recording shot 01 twice in CI.
+    func testWarmup_LaunchDirector() throws {
+        let app = launch("hook")
+        XCTAssertTrue(id(app, "gesture.mode.caption").waitForExistence(timeout: 8))
+    }
+
     // SIM-01 (H1 hook): one flick, landing ring hidden so viewers can guess.
     func testShot01_HookFlickLands() throws {
         let app = launch("hook")
-        let card = app.descendants(matching: .any)["gesture.card"]
+        let card = id(app, "gesture.card")
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["gesture.mode.caption"].label, "BASE + LIVE DRAG")
         let base = app.staticTexts["gesture.base.value"]
@@ -60,7 +70,7 @@ final class Ep06GestureLabUITests: XCTestCase {
     // SIM-02 (H2 / W1): GestureState only, the card flies home.
     func testShot02_SnapBack() throws {
         let app = launch("snapback")
-        let card = app.descendants(matching: .any)["gesture.card"]
+        let card = id(app, "gesture.card")
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         let x0 = card.frame.midX
         pause(1.0)
@@ -73,7 +83,7 @@ final class Ep06GestureLabUITests: XCTestCase {
     // SIM-03 (A1, optional): State = translation only, second drag teleports.
     func testShot03_TeleportBug() throws {
         let app = launch("teleport")
-        let card = app.descendants(matching: .any)["gesture.card"]
+        let card = id(app, "gesture.card")
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         pause(1.0)
         drag(card, dx: 80, press: 0.2, velocity: .slow)
@@ -88,8 +98,8 @@ final class Ep06GestureLabUITests: XCTestCase {
     // SIM-04 (W7): same flick, UIKit lane on top, SwiftUI lane below.
     func testShot04_CompareLanes() throws {
         let app = launch("compare")
-        let uikit = app.descendants(matching: .any)["lane.uikit.card"]
-        let swiftui = app.descendants(matching: .any)["lane.swiftui.card"]
+        let uikit = id(app, "lane.uikit.card")
+        let swiftui = id(app, "lane.swiftui.card")
         XCTAssertTrue(uikit.waitForExistence(timeout: 5))
         XCTAssertTrue(swiftui.waitForExistence(timeout: 5))
         pause(1.0)
@@ -107,7 +117,7 @@ final class Ep06GestureLabUITests: XCTestCase {
     // SIM-05 (S1 showcase): slow drag lands close, flick goes farther, next drag starts where it landed.
     func testShot05_SlowDragThenFlick() throws {
         let app = launch("keep", showTarget: true)
-        let card = app.descendants(matching: .any)["gesture.card"]
+        let card = id(app, "gesture.card")
         let base = app.staticTexts["gesture.base.value"]
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         pause(1.0)
@@ -128,7 +138,7 @@ final class Ep06GestureLabUITests: XCTestCase {
     // SIM-06 (W3, optional): same flick as the hook, ring visible = the answer.
     func testShot06_ProjectionReveal() throws {
         let app = launch("keep", showTarget: true)
-        let card = app.descendants(matching: .any)["gesture.card"]
+        let card = id(app, "gesture.card")
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         pause(1.0)
         drag(card, dx: 70, velocity: XCUIGestureVelocity(1400))

@@ -228,6 +228,7 @@ struct GestureLab: View {
                 .rotationEffect(.degrees(Double(x / trackLimit) * 3))
                 .contentShape(RoundedRectangle(cornerRadius: 17))
                 .gesture(dragGesture)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Drag card")
                 .accessibilityIdentifier("gesture.card")
 
