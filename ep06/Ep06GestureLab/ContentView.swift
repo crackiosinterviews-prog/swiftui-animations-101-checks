@@ -412,8 +412,10 @@ final class ThrowLaneView: UIView {
   private let card = UIView()
   private let touchDot = UIView()
   private var startCenter = CGPoint.zero
+  private var dragOrigin = CGPoint.zero
   private var animator: UIViewPropertyAnimator?
   private var restX: CGFloat = -trackLimit
+  private var isDraggingCard = false
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -457,9 +459,6 @@ final class ThrowLaneView: UIView {
     touchDot.isUserInteractionEnabled = false
     addSubview(touchDot)
     syncAccessibilityValue()
-    // XCUITest flicks are routed to the lane container, not the nested card view.
-    let pan = UIPanGestureRecognizer(target: self, action: #selector(pan(_:)))
-    addGestureRecognizer(pan)
   }
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -480,47 +479,58 @@ final class ThrowLaneView: UIView {
         }
     }
 
-    @objc private func pan(_ pan: UIPanGestureRecognizer) {
-        let view = self
-        switch pan.state {
-        case .began:
-            animator?.stopAnimation(true)
-            startCenter = card.center
-            touchDot.alpha = 1
-            touchDot.center = pan.location(in: view)
-        case .changed:
-            let t = pan.translation(in: view)
-            card.center = CGPoint(x: startCenter.x + t.x, y: startCenter.y)
-            touchDot.center = pan.location(in: view)
-        case .ended, .cancelled:
-            UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-            // Project like DragGesture.predictedEndTranslation does, then clamp to the track.
-            let v = pan.velocity(in: view) // pt/s
-            let rate = UIScrollView.DecelerationRate.normal.rawValue
-            let projected = card.center.x + (v.x / 1000) * rate / (1 - rate)
-            let x = min(max(projected - bounds.midX, -trackLimit), trackLimit)
-            let target = CGPoint(x: bounds.midX + x, y: card.center.y)
-            // S4: relative velocity = speed / distance left, guarded per axis.
-            let dx = target.x - card.center.x
-            let dy = target.y - card.center.y
-            let rel = CGVector(
-                dx: abs(dx) > 1 ? v.x / dx : 0,
-                dy: abs(dy) > 1 ? v.y / dy : 0)
-            // S5
-            let spring = UISpringTimingParameters(
-                dampingRatio: 0.8, initialVelocity: rel)
-            let animator = UIViewPropertyAnimator(
-                duration: 0.6, timingParameters: spring)
-            let card = self.card
-            animator.addAnimations { card.center = target }
-            animator.startAnimation()
-            self.animator = animator
-            restX = x
-            syncAccessibilityValue()
-        default:
-            break
-        }
-    }
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+    guard let touch = touches.first else { return }
+    let point = touch.location(in: self)
+    guard card.frame.contains(point) else { return }
+    isDraggingCard = true
+    animator?.stopAnimation(true)
+    startCenter = card.center
+    dragOrigin = point
+    touchDot.alpha = 1
+    touchDot.center = point
+  }
+
+  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+    guard isDraggingCard, let touch = touches.first else { return }
+    let point = touch.location(in: self)
+    let dx = point.x - dragOrigin.x
+    card.center = CGPoint(x: startCenter.x + dx, y: startCenter.y)
+    touchDot.center = point
+  }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+    guard isDraggingCard, let touch = touches.first else { return }
+    isDraggingCard = false
+    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
+    finishThrow(velocity: touch.velocity(in: self))
+  }
+
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+    guard isDraggingCard else { return }
+    isDraggingCard = false
+    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
+    finishThrow(velocity: .zero)
+  }
+
+  private func finishThrow(velocity v: CGPoint) {
+    let rate = UIScrollView.DecelerationRate.normal.rawValue
+    let projected = card.center.x + (v.x / 1000) * rate / (1 - rate)
+    let x = min(max(projected - bounds.midX, -trackLimit), trackLimit)
+    let target = CGPoint(x: bounds.midX + x, y: card.center.y)
+    let dx = target.x - card.center.x
+    let dy = target.y - card.center.y
+    let rel = CGVector(
+      dx: abs(dx) > 1 ? v.x / dx : 0,
+      dy: abs(dy) > 1 ? v.y / dy : 0)
+    let spring = UISpringTimingParameters(dampingRatio: 0.8, initialVelocity: rel)
+    let animator = UIViewPropertyAnimator(duration: 0.6, timingParameters: spring)
+    animator.addAnimations { self.card.center = target }
+    animator.startAnimation()
+    self.animator = animator
+    restX = x
+    syncAccessibilityValue()
+  }
 }
 
 /// Map XCUITest `launchArguments` (e.g. `-Scene hook`) into UserDefaults before SwiftUI loads.
