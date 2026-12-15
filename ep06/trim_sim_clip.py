@@ -61,18 +61,19 @@ def main():
     action_start = find_action_start(per_sec)
     start = max(0.0, action_start - pad_before)
     tmp = clip.with_suffix(".trim.mov")
+    end = start + target
     run(
         [
             "ffmpeg",
             "-y",
             "-v",
             "error",
-            "-ss",
-            f"{start:.3f}",
             "-i",
             str(clip),
-            "-t",
-            f"{target:.3f}",
+            "-ss",
+            f"{start:.3f}",
+            "-to",
+            f"{end:.3f}",
             "-vf",
             "fps=60,scale=1080:-2:flags=lanczos,format=yuv420p",
             "-c:v",
@@ -89,8 +90,24 @@ def main():
             str(tmp),
         ]
     )
+    dur = float(
+        run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=nw=1:nk=1",
+                str(tmp),
+            ]
+        ).stdout.strip()
+    )
+    if dur > target + 1.5:
+        raise SystemExit(f"trim failed: output duration {dur:.2f}s > {target + 1.5}s")
     tmp.replace(clip)
-    print(f"trim: action@~{action_start}s pad={pad_before}s -> start={start:.2f}s len={target}s")
+    print(f"trim: action@~{action_start}s pad={pad_before}s -> start={start:.2f}s len={target}s (out {dur:.2f}s)")
 
 
 if __name__ == "__main__":

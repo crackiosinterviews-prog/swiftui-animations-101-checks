@@ -31,21 +31,26 @@ sig = run(["ffmpeg", "-v", "error", "-i", str(clip), "-vf",
            "-f", "null", "-"]).stdout
 scores = [float(l.split("=")[1]) for l in sig.splitlines() if "YAVG" in l]
 moving = [s > 0.02 for s in scores]
-print(f"frames {len(scores)}, moving {sum(moving)}")
-if sum(moving) < 20:
+per_sec = {}
+for i, m in enumerate(moving):
+    per_sec[i // 60] = per_sec.get(i // 60, 0) + int(m)
+dense_secs = [s for s, c in per_sec.items() if c >= 4]
+print(f"frames {len(scores)}, moving {sum(moving)}, dense_secs {len(dense_secs)}")
+if sum(moving) < 20 or len(dense_secs) < 2:
     print("FAIL no motion (dead tap?)"); ok = False
-if any(moving):
-    a = moving.index(True); b = len(moving) - 1 - moving[::-1].index(True)
+if dense_secs:
+    a_sec, b_sec = min(dense_secs), max(dense_secs)
+    # Up to 3s hold after the last busy second (e.g. SIM-01 guess).
+    b_sec = min(max(per_sec), b_sec + 3)
+    a = a_sec * 60
+    b = min(len(moving) - 1, (b_sec + 1) * 60 - 1)
     cur = best = 0
-    for m in moving[a:b + 1]:
+    for m in moving[a : b + 1]:
         cur = 0 if m else cur + 1
         best = max(best, cur)
     print(f"motion span {a/60:.2f}s..{b/60:.2f}s, longest still run inside it {best/60:.2f}s")
     if best > 150:
         print("FAIL long frozen run inside the action"); ok = False
-per_sec = {}
-for i, m in enumerate(moving):
-    per_sec[i // 60] = per_sec.get(i // 60, 0) + int(m)
 print("moving frames per second:", per_sec)
 sheet = clip.parent / (clip.stem + ".contact.png")
 run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-vf", "fps=2,scale=270:-2,tile=6x4", "-frames:v", "1", str(sheet)])

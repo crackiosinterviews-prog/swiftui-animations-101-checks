@@ -125,6 +125,16 @@ for SHOT in $SHOTS; do
   ffmpeg -v error -y -i "$RAW" \
     -vf "fps=60,scale=1080:-2:flags=lanczos,format=yuv420p" \
     -c:v libx264 -crf 14 -preset slow -r 60 -fps_mode cfr -an "$NORM"
+  case "$SHOT" in
+    testShot01_HookFlickLands) TRIM_SEC=10.5 ;;
+    testShot02_SnapBack) TRIM_SEC=7 ;;
+    testShot03_TeleportBug) TRIM_SEC=7 ;;
+    testShot04_CompareLanes) TRIM_SEC=8 ;;
+    testShot05_SlowDragThenFlick) TRIM_SEC=9.5 ;;
+    testShot06_ProjectionReveal) TRIM_SEC=8 ;;
+    *) TRIM_SEC=10 ;;
+  esac
+  python3 "$TRIM" "$NORM" "$TRIM_SEC" 1.0 | tee -a "$OUT/$SHOT.trim.txt"
   python3 "$QA" "$NORM" | tee "$OUT/$SHOT.qa.txt"
   reset_sim_apps
 done
