@@ -429,8 +429,16 @@ private struct UIKitLaneRow: View {
         ZStack {
             UIKitThrowLane(bridge: bridge) { restX = $0 }
                 .frame(height: 210)
-            // XCTest drives DragGesture on StaticText-like laneCard, not Color.clear (Other).
+                .accessibilityHidden(true)
+            // Real UIKit card draws underneath; XCTest must hit a StaticText (not Other).
             laneCard("UIKIT")
+                .opacity(0.02)
+                .offset(x: restX + liveDrag.width)
+                .allowsHitTesting(false)
+            Text("Flick →")
+                .font(.system(size: 16, weight: .black, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 112, height: 90)
                 .opacity(0.02)
                 .offset(x: restX + liveDrag.width)
                 .contentShape(RoundedRectangle(cornerRadius: 16))
@@ -511,6 +519,8 @@ final class ThrowLaneView: UIView {
     card.layer.borderWidth = 1.4
     card.isUserInteractionEnabled = false
     isUserInteractionEnabled = false
+    accessibilityElementsHidden = true
+    isAccessibilityElement = false
     let title = UILabel()
     title.text = "UIKIT"
     title.font = .monospacedSystemFont(ofSize: 11, weight: .black)

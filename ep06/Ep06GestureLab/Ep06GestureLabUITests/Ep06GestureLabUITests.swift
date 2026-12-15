@@ -41,7 +41,9 @@ final class Ep06GestureLabUITests: XCTestCase {
     private func pause(_ s: TimeInterval) { Thread.sleep(forTimeInterval: s) }
 
     private func id(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: identifier).element(boundBy: 0)
+        let text = app.staticTexts[identifier]
+        if text.exists { return text }
+        return app.descendants(matching: .any).matching(identifier: identifier).element(boundBy: 0)
     }
 
     /// Boots XCTest + accessibility without recording shot 01 twice in CI.
