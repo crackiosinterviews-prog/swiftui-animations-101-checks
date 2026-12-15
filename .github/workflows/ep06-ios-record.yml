@@ -36,17 +36,15 @@ jobs:
         continue-on-error: true
         uses: FedericoCarboni/setup-ffmpeg@v3
 
+      - name: Install FFmpeg (Homebrew fallback)
+        if: steps.setup_ffmpeg.outcome == 'failure'
+        timeout-minutes: 25
+        run: brew install ffmpeg
+
       - name: Verify tools
-        timeout-minutes: 10
+        timeout-minutes: 5
         run: |
-          if ! command -v ffmpeg >/dev/null; then
-            echo "Fetching BtbN macos64-gpl ffmpeg zip from latest release"
-            URL=$(curl -fsSL https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest \
-              | python3 -c "import json,sys; assets=json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if 'macos64-gpl' in a['name'] and a['name'].endswith('.zip')))")
-            curl -fsSL -o /tmp/ff.zip "$URL"
-            unzip -o -q /tmp/ff.zip -d /tmp/ff
-            install -m 755 "$(find /tmp/ff -name ffmpeg -type f | head -1)" /usr/local/bin/ffmpeg
-          fi
+          command -v ffmpeg
           ffmpeg -version | head -1
           python3 --version
 
