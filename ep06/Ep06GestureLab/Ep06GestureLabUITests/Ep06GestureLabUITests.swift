@@ -59,8 +59,8 @@ final class Ep06GestureLabUITests: XCTestCase {
         let base = app.staticTexts["gesture.base.value"]
         XCTAssertEqual(int(base), 0)
         pause(1.0)
-        drag(card, dx: 70, velocity: XCUIGestureVelocity(1400))
-        pause(2.2)
+        drag(card, dx: 70, press: 0.12, velocity: XCUIGestureVelocity(1400))
+        pause(2.8)
         let landed = int(base)
         XCTAssertGreaterThan(landed, 40, "flick should carry past the finger lift")
         XCTAssertLessThanOrEqual(landed, limit, "landing must stay inside the track")
@@ -104,9 +104,9 @@ final class Ep06GestureLabUITests: XCTestCase {
         XCTAssertTrue(swiftui.waitForExistence(timeout: 5))
         pause(1.0)
         drag(uikit, dx: 70, press: 0.12, velocity: XCUIGestureVelocity(1400))
-        pause(1.6)
-        drag(swiftui, dx: 70, velocity: XCUIGestureVelocity(1400))
-        pause(1.8)
+        pause(2.4)
+        drag(swiftui, dx: 70, press: 0.12, velocity: XCUIGestureVelocity(1400))
+        pause(2.4)
         for el in [uikit, swiftui] {
             let v = Int((el.value as? String) ?? "") ?? Int.min
             XCTAssertGreaterThan(v, -limit + 40, "card must have been thrown")

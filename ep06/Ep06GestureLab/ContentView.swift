@@ -431,11 +431,17 @@ private struct UIKitLaneRow: View {
                 .frame(height: 210)
             // XCTest drives DragGesture on StaticText-like laneCard, not Color.clear (Other).
             laneCard("UIKIT")
-                .opacity(0.02)
+                .opacity(0.12)
                 .offset(x: restX + liveDrag.width)
                 .contentShape(RoundedRectangle(cornerRadius: 16))
                 .gesture(
-                    DragGesture(minimumDistance: 1, coordinateSpace: .named("uikitLane"))
+                    DragGesture(minimumDistance: 0, coordinateSpace: .named("uikitLane"))
+                        .onChanged { v in
+                            finger = v.location
+                            bridge.drag(
+                                translationX: v.translation.width,
+                                finger: v.location)
+                        }
                         .updating($liveDrag) { v, state, transaction in
                             state = v.translation
                             transaction.isContinuous = true
@@ -455,7 +461,7 @@ private struct UIKitLaneRow: View {
                         }
                 )
                 .accessibilityIdentifier("lane.uikit.card")
-                .accessibilityValue("\(Int(restX.rounded()))")
+                .accessibilityValue("\(Int((restX + liveDrag.width).rounded()))")
             if let finger {
                 Circle().fill(Color.white.opacity(0.85)).frame(width: 34, height: 34)
                     .overlay(Circle().stroke(ice, lineWidth: 3))
@@ -552,7 +558,7 @@ final class ThrowLaneView: UIView {
     translationX: CGFloat, predictedX: CGFloat, velocityX: CGFloat,
     onRest: @escaping (CGFloat) -> Void
   ) {
-    guard isDraggingCard else { return }
+    if !isDraggingCard, abs(translationX) < 0.5 { return }
     isDraggingCard = false
     UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
     let carry = projectedCarry(
