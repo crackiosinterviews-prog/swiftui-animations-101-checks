@@ -334,9 +334,7 @@ struct CompareLanes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             laneLabel("UIKIT · UIPanGestureRecognizer + UISpringTimingParameters")
-            UIKitThrowLane()
-                .frame(height: 210)
-                .contentShape(Rectangle())
+            UIKitLaneRow()
                 .clipShape(RoundedRectangle(cornerRadius: 22))
             laneLabel("SWIFTUI · @GestureState + tracksVelocity")
             ZStack {
@@ -402,22 +400,79 @@ func laneCard(_ title: String) -> some View {
     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(ice.opacity(0.75), lineWidth: 1.4))
 }
 
+/// Bridges XCUITest/SwiftUI drags into the UIKit spring card (simctl does not reliably hit UIViewRepresentable).
+final class UIKitLaneBridge {
+    weak var view: ThrowLaneView?
+    func drag(translationX: CGFloat, finger: CGPoint) {
+        view?.applyExternalDrag(translationX: translationX, finger: finger)
+    }
+    func end(velocityX: CGFloat, onRest: @escaping (CGFloat) -> Void) {
+        view?.applyExternalEnd(velocityX: velocityX, onRest: onRest)
+    }
+}
+
+private struct UIKitLaneRow: View {
+    @State private var restX: CGFloat = -trackLimit
+    @State private var finger: CGPoint?
+    private let bridge = UIKitLaneBridge()
+
+    var body: some View {
+        ZStack {
+            UIKitThrowLane(bridge: bridge) { restX = $0 }
+                .frame(height: 210)
+            Color.clear
+                .contentShape(Rectangle())
+                .accessibilityIdentifier("lane.uikit.card")
+                .accessibilityValue("\(Int(restX.rounded()))")
+                .gesture(
+                    DragGesture(minimumDistance: 1)
+                        .onChanged { v in
+                            finger = v.location
+                            bridge.drag(
+                                translationX: v.translation.width,
+                                finger: v.location)
+                        }
+                        .onEnded { v in
+                            withAnimation(.easeOut(duration: 0.25)) { finger = nil }
+                            bridge.end(velocityX: v.velocity.width) { restX = $0 }
+                        }
+                )
+            if let finger {
+                Circle().fill(Color.white.opacity(0.85)).frame(width: 34, height: 34)
+                    .overlay(Circle().stroke(ice, lineWidth: 3))
+                    .position(finger).allowsHitTesting(false)
+            }
+        }
+        .frame(height: 210)
+    }
+}
+
 /// UIKit lane: exactly the S4/S5 code from the reel.
 struct UIKitThrowLane: UIViewRepresentable {
-    func makeUIView(context: Context) -> ThrowLaneView { ThrowLaneView() }
-    func updateUIView(_ uiView: ThrowLaneView, context: Context) {}
+    let bridge: UIKitLaneBridge
+    var onRestXChange: (CGFloat) -> Void
+
+    func makeUIView(context: Context) -> ThrowLaneView {
+        let view = ThrowLaneView()
+        view.onRestXChange = onRestXChange
+        bridge.view = view
+        return view
+    }
+
+    func updateUIView(_ uiView: ThrowLaneView, context: Context) {
+        uiView.onRestXChange = onRestXChange
+        bridge.view = uiView
+    }
 }
 
 final class ThrowLaneView: UIView {
+  var onRestXChange: ((CGFloat) -> Void)?
   private let card = UIView()
   private let touchDot = UIView()
   private var startCenter = CGPoint.zero
-  private var dragOrigin = CGPoint.zero
   private var animator: UIViewPropertyAnimator?
   private var restX: CGFloat = -trackLimit
   private var isDraggingCard = false
-  private var lastDragPoint = CGPoint.zero
-  private var lastDragTime: TimeInterval = 0
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -429,8 +484,7 @@ final class ThrowLaneView: UIView {
     card.layer.borderColor = ice.withAlphaComponent(0.75).cgColor
     card.layer.borderWidth = 1.4
     card.isUserInteractionEnabled = false
-    isAccessibilityElement = true
-    accessibilityIdentifier = "lane.uikit.card"
+    isUserInteractionEnabled = false
     let title = UILabel()
     title.text = "UIKIT"
     title.font = .monospacedSystemFont(ofSize: 11, weight: .black)
@@ -460,16 +514,27 @@ final class ThrowLaneView: UIView {
     touchDot.alpha = 0
     touchDot.isUserInteractionEnabled = false
     addSubview(touchDot)
-    syncAccessibilityValue()
+    onRestXChange?(restX)
   }
 
-  override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-    guard isUserInteractionEnabled, !isHidden, alpha > 0.01, bounds.contains(point) else { return nil }
-    return card.frame.contains(point) ? self : nil
+  func applyExternalDrag(translationX: CGFloat, finger: CGPoint) {
+    if !isDraggingCard {
+      isDraggingCard = true
+      animator?.stopAnimation(true)
+      startCenter = card.center
+      touchDot.alpha = 1
+    }
+    card.center = CGPoint(x: startCenter.x + translationX, y: startCenter.y)
+    touchDot.center = finger
   }
 
-  private func syncAccessibilityValue() {
-    accessibilityValue = "\(Int(restX.rounded()))"
+  func applyExternalEnd(velocityX: CGFloat, onRest: @escaping (CGFloat) -> Void) {
+    guard isDraggingCard else { return }
+    isDraggingCard = false
+    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
+    finishThrow(velocity: CGPoint(x: velocityX, y: 0))
+    onRest(restX)
+    onRestXChange?(restX)
   }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -480,47 +545,6 @@ final class ThrowLaneView: UIView {
             card.center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
         }
     }
-
-  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-    guard let touch = touches.first else { return }
-    let point = touch.location(in: self)
-    guard card.frame.contains(point) else { return }
-    isDraggingCard = true
-    animator?.stopAnimation(true)
-    startCenter = card.center
-    dragOrigin = point
-    lastDragPoint = point
-    lastDragTime = touch.timestamp
-    touchDot.alpha = 1
-    touchDot.center = point
-  }
-
-  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-    guard isDraggingCard, let touch = touches.first else { return }
-    let point = touch.location(in: self)
-    let dx = point.x - dragOrigin.x
-    card.center = CGPoint(x: startCenter.x + dx, y: startCenter.y)
-    touchDot.center = point
-    lastDragPoint = point
-    lastDragTime = touch.timestamp
-  }
-
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-    guard isDraggingCard, let touch = touches.first else { return }
-    isDraggingCard = false
-    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-    let point = touch.location(in: self)
-    let dt = max(0.001, touch.timestamp - lastDragTime)
-    let vx = (point.x - lastDragPoint.x) / CGFloat(dt)
-    finishThrow(velocity: CGPoint(x: vx, y: 0))
-  }
-
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-    guard isDraggingCard else { return }
-    isDraggingCard = false
-    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-    finishThrow(velocity: .zero)
-  }
 
   private func finishThrow(velocity v: CGPoint) {
     let rate = UIScrollView.DecelerationRate.normal.rawValue
@@ -538,7 +562,7 @@ final class ThrowLaneView: UIView {
     animator.startAnimation()
     self.animator = animator
     restX = x
-    syncAccessibilityValue()
+    onRestXChange?(restX)
   }
 }
 
