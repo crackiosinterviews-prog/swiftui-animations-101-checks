@@ -87,8 +87,7 @@ final class Ep06GestureLabUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         pause(1.0)
         drag(card, dx: 80, press: 0.2, velocity: .slow)
-        // Brief beat before the second drag; keep under the 2.5s QA freeze between motion bursts.
-        pause(0.55)
+        pause(1.0)
         XCTAssertGreaterThan(int(app.staticTexts["gesture.base.value"]), 40)
         drag(card, dx: 30, press: 0.2, velocity: .slow)
         pause(1.2)

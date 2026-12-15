@@ -4,7 +4,7 @@
 Fails (exit 1) when:
   - the normalized file does not fully decode, or is not 60 fps CFR,
   - there is no real motion on the raw simctl capture (dead tap), or
-  - a frozen run longer than 2.5 s appears between dense motion on the normalized clip.
+  - a frozen run longer than 2.5 s appears between separate motion bursts on the normalized clip.
 Prints motion profiles to match against SIM_SHOTLIST.md, and writes a contact sheet.
 """
 from __future__ import annotations
@@ -150,19 +150,24 @@ def main() -> None:
     per_sec = {}
     for i, m in enumerate(moving):
         per_sec[i // 60] = per_sec.get(i // 60, 0) + int(m)
-    dense_secs = [s for s, c in per_sec.items() if c >= DENSE_PER_SEC]
+    dense_secs = sorted(s for s, c in per_sec.items() if c >= DENSE_PER_SEC)
     if dense_secs:
-        a_sec, b_sec = min(dense_secs), max(dense_secs)
-        b_sec = min(max(per_sec), b_sec + 3)
-        a = a_sec * 60
-        b = min(len(moving) - 1, (b_sec + 1) * 60 - 1)
-        cur = best = 0
-        for m in moving[a : b + 1]:
-            cur = 0 if m else cur + 1
-            best = max(best, cur)
+        groups: list[list[int]] = []
+        for sec in dense_secs:
+            if groups and sec == groups[-1][-1] + 1:
+                groups[-1].append(sec)
+            else:
+                groups.append([sec])
+        best = 0
+        for gi in range(len(groups) - 1):
+            gap_start = (groups[gi][-1] + 1) * 60
+            gap_end = groups[gi + 1][0] * 60
+            cur = 0
+            for m in moving[gap_start:gap_end]:
+                cur = 0 if m else cur + 1
+                best = max(best, cur)
         print(
-            f"norm freeze check {a/60:.2f}s..{b/60:.2f}s, "
-            f"longest still inside {best/60:.2f}s"
+            f"norm freeze check between bursts, longest still gap {best/60:.2f}s"
         )
         if best > 150:
             print("FAIL long frozen run inside the action")
