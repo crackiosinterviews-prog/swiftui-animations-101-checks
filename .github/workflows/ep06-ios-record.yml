@@ -37,22 +37,28 @@ jobs:
           FFMPEG_STATIC_TAG: b6.1.1
         run: |
           set -euo pipefail
-          if command -v ffmpeg >/dev/null; then
-            echo "ffmpeg already on PATH"
-          else
-            arch="$(uname -m)"
-            case "$arch" in
-              x86_64) asset=ffmpeg-darwin-x64 ;;
-              arm64) asset=ffmpeg-darwin-arm64 ;;
-              *) echo "unsupported arch: $arch" >&2; exit 1 ;;
-            esac
-            base="https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}"
+          install_static() {
+            local name="$1"
+            local asset="$2"
+            if command -v "$name" >/dev/null; then
+              return 0
+            fi
+            local base="https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}"
             echo "Installing static ${asset} from ffmpeg-static ${FFMPEG_STATIC_TAG}"
-            curl -fsSL -o /tmp/ffmpeg "${base}/${asset}"
-            chmod +x /tmp/ffmpeg
-            install -m 755 /tmp/ffmpeg /usr/local/bin/ffmpeg
-          fi
+            curl -fsSL -o "/tmp/${name}" "${base}/${asset}"
+            chmod +x "/tmp/${name}"
+            install -m 755 "/tmp/${name}" "/usr/local/bin/${name}"
+          }
+          arch="$(uname -m)"
+          case "$arch" in
+            x86_64) ff=ffmpeg-darwin-x64; fp=ffprobe-darwin-x64 ;;
+            arm64) ff=ffmpeg-darwin-arm64; fp=ffprobe-darwin-arm64 ;;
+            *) echo "unsupported arch: $arch" >&2; exit 1 ;;
+          esac
+          install_static ffmpeg "$ff"
+          install_static ffprobe "$fp"
           command -v ffmpeg
+          command -v ffprobe
           ffmpeg -version | head -1
           python3 --version
 
