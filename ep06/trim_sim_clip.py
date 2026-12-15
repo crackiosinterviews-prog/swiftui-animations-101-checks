@@ -29,7 +29,7 @@ def motion_profile(clip: Path):
         ]
     ).stdout
     scores = [float(line.split("=")[1]) for line in sig.splitlines() if "YAVG" in line]
-    moving = [s > 0.02 for s in scores]
+    moving = [s > 0.01 for s in scores]
     per_sec: dict[int, int] = {}
     for i, m in enumerate(moving):
         per_sec[i // 60] = per_sec.get(i // 60, 0) + int(m)

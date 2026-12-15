@@ -21,6 +21,8 @@ MIN_MOVING = 20
 MIN_DENSE_SECS = 2
 DENSE_PER_SEC = 4  # on 60 fps CFR normalized freeze window
 RAW_DENSE_PER_SEC = 2  # on sparse simctl VFR timestamps
+# simctl VFR often drops sparse frames at the trim window edge; count a little past the export.
+RAW_PAD_AFTER_SEC = 1.0
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -123,7 +125,7 @@ def main() -> None:
 
     if args.raw and args.trim_start is not None and args.trim_duration is not None:
         t0 = args.trim_start
-        t1 = t0 + args.trim_duration
+        t1 = t0 + args.trim_duration + RAW_PAD_AFTER_SEC
         moving, dense_n, per_sec = raw_segment_motion(args.raw, t0, t1)
         print(
             f"raw motion ({t0:.2f}s..{t1:.2f}s) thresh={MOTION_THRESH}: "
