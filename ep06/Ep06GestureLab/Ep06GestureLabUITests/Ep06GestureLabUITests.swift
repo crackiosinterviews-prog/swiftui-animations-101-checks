@@ -23,6 +23,10 @@ final class Ep06GestureLabUITests: XCTestCase {
             app.launchArguments += ["-ShowTarget", showTarget ? "1" : "0"]
             app.launchEnvironment["ShowTarget"] = showTarget ? "1" : "0"
         }
+        // Mac re-record: projectedCarry fallback only when TEST_RUNNER_EP06_CARRY=1 (off by default).
+        if ProcessInfo.processInfo.environment["EP06_CARRY"] == "1" {
+            app.launchArguments += ["-Carry", "1"]
+        }
         app.launch()
         return app
     }

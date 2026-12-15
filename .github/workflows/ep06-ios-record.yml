@@ -6,110 +6,96 @@ on:
       - cursor/ep06-gesture-springs-sim
   workflow_dispatch:
   schedule:
-    # Retry when GitHub macOS capacity is tight (UTC).
     - cron: "0 */4 * * *"
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
+  actions: write
 
 concurrency:
   group: ep06-ios-record-${{ github.ref }}
-  # macOS runners can sit queued 15+ minutes; cancelling in-progress aborts those waits.
   cancel-in-progress: false
 
 jobs:
   record:
-    runs-on: macos-15
-    timeout-minutes: 120
+    runs-on: macos-14
+    timeout-minutes: 180
     env:
-      EP06_PIN_XCODE: "26.3"
-      EP06_SIMULATOR_DEVICE: "iPhone 17 Pro Max"
-      EP06_CLIP_OUT: ${{ github.workspace }}/ep06/clips/run-${{ github.run_id }}
+      EP06_PIN_XCODE: "16.2"
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
 
-      - name: Ensure FFmpeg
-        timeout-minutes: 10
-        env:
-          FFMPEG_STATIC_TAG: b6.1.1
-        run: |
-          set -euo pipefail
-          install_static() {
-            local name="$1"
-            local asset="$2"
-            if command -v "$name" >/dev/null; then
-              return 0
-            fi
-            local base="https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}"
-            echo "Installing static ${asset} from ffmpeg-static ${FFMPEG_STATIC_TAG}"
-            curl -fsSL -o "/tmp/${name}" "${base}/${asset}"
-            chmod +x "/tmp/${name}"
-            install -m 755 "/tmp/${name}" "/usr/local/bin/${name}"
-          }
-          arch="$(uname -m)"
-          case "$arch" in
-            x86_64) ff=ffmpeg-darwin-x64; fp=ffprobe-darwin-x64 ;;
-            arm64) ff=ffmpeg-darwin-arm64; fp=ffprobe-darwin-arm64 ;;
-            *) echo "unsupported arch: $arch" >&2; exit 1 ;;
-          esac
-          install_static ffmpeg "$ff"
-          install_static ffprobe "$fp"
-          command -v ffmpeg
-          command -v ffprobe
-          ffmpeg -version | head -1
-          python3 --version
-
-      - name: Select Xcode 26.3
-        working-directory: ep06/Ep06GestureLab
+      - name: Select Xcode 16.x
         env:
           EP01_PIN_XCODE: ${{ env.EP06_PIN_XCODE }}
         run: |
-          chmod +x scripts/ci/select-xcode.sh
-          ./scripts/ci/select-xcode.sh
+          set -euo pipefail
+          chmod +x ep06/Ep06GestureLab/scripts/ci/select-xcode.sh
+          ep06/Ep06GestureLab/scripts/ci/select-xcode.sh
 
-      - name: Record Ep06 shots
-        working-directory: ep06/Ep06GestureLab
+      - name: Ensure iPhone 16 Pro (iOS 18) simulator
+        id: sim
         run: |
-          chmod +x record_shots.sh
-          ./record_shots.sh
+          set -euo pipefail
+          RUNTIME_ID=$(xcrun simctl list runtimes available -j | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["runtimes"]
+          ios = [r for r in runtimes if r.get("isAvailable") and r.get("platform") == "iOS" and str(r.get("version", "")).startswith("18")]
+          ios.sort(key=lambda r: r.get("version", ""), reverse=True)
+          print(ios[0]["identifier"] if ios else "")')
+          if [ -z "$RUNTIME_ID" ]; then
+            echo "No iOS 18 simulator runtime installed on this runner." >&2
+            xcrun simctl list runtimes available >&2
+            exit 1
+          fi
+          TYPE_ID=$(xcrun simctl list devicetypes -j | python3 -c '
+          import json, sys
+          types = json.load(sys.stdin)["devicetypes"]
+          print(next(t["identifier"] for t in types if t.get("name") == "iPhone 16 Pro"))')
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          d = json.load(sys.stdin)["devices"]
+          for rt, devs in sorted(d.items(), reverse=True):
+            if not re.search(r"iOS-18-", rt):
+              continue
+            for x in devs:
+              if x.get("name") == "iPhone 16 Pro" and x.get("isAvailable"):
+                print(x["udid"]); sys.exit(0)
+          print("")')
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl create "Ep06 iPhone 16 Pro" "$TYPE_ID" "$RUNTIME_ID")
+            echo "Created simulator $UDID"
+          else
+            echo "Reusing simulator $UDID"
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "runtime=$RUNTIME_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Write SOURCE.txt
+      - name: Record Ep06 raw clips (mac_record.sh)
         env:
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EP06_SIM_UDID: ${{ steps.sim.outputs.udid }}
         run: |
-          OUT="${EP06_CLIP_OUT}"
-          {
-            echo "ci_run_id=${{ github.run_id }}"
-            echo "ci_run_url=${RUN_URL}"
-            echo "workflow_matrix_runs_on=macos-15"
-            echo "commit_sha=${{ github.sha }}"
-            echo "simulator_device=${EP06_SIMULATOR_DEVICE}"
-            echo "xcode_pin=${EP06_PIN_XCODE}"
-            echo "shots=all six SIM shots (testShot01..06)"
-          } > "$OUT/SOURCE.txt"
+          set -euo pipefail
+          mkdir -p ~/ep06-record
+          ln -sfn "$GITHUB_WORKSPACE" ~/ep06-record/repo
+          chmod +x ep06/mac_record.sh
+          ep06/mac_record.sh
+          cp ~/ep06-record/out/summary.txt "$GITHUB_WORKSPACE/ep06/summary-${{ github.run_id }}.txt" || true
 
-      - name: Upload clips (artifact)
+      - name: Upload ep06-raw artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ep06-sim-clips-intel-${{ github.run_id }}
+          name: ep06-raw
           path: |
-            ep06/clips/run-${{ github.run_id }}/**
+            ~/ep06-record/out/raw/*.mov
+            ~/ep06-record/out/summary.txt
+            ~/ep06-record/out/release_log*.txt
+            ~/ep06-record/out/raw/*.log
+            ~/ep06-record/out/toolchain.txt
+            ~/ep06-record/out/build.log
+            ~/ep06-record/out/warmup*.log
           if-no-files-found: warn
-
-      - name: Commit clips
-        if: success()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ep06/clips/run-${{ github.run_id }}
-          if git diff --staged --quiet; then
-            echo "No clips to commit"
-            exit 0
-          fi
-          git commit -m "ep06: simulator clips from Actions run ${{ github.run_id }}"
-          git push origin HEAD:${{ github.ref_name }}

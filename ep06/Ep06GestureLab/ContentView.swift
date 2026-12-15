@@ -23,6 +23,15 @@ func projectedCarry(translation: CGFloat, predicted: CGFloat, velocity: CGFloat)
     return translation
 }
 
+/// Mac re-record (Dec 15): release carry = predictedEndTranslation (what the reel shows).
+/// projectedCarry() is only used when launched with -Carry 1 (XCUITest fallback, off by default).
+func releaseCarry(_ v: DragGesture.Value, tag: String) -> CGFloat {
+    let fallback = UserDefaults.standard.bool(forKey: "Carry")
+    let t = v.translation.width, p = v.predictedEndTranslation.width, vel = v.velocity.width
+    NSLog("EP06REL %@ translation=%.1f predicted=%.1f velocity=%.1f fallback=%d", tag, t, p, vel, fallback ? 1 : 0)
+    return fallback ? projectedCarry(translation: t, predicted: p, velocity: vel) : p
+}
+
 // MARK: - Director mode (launch arguments)
 //
 //   -Scene hook       one card, Throw & keep, landing ring hidden (for the guess)
@@ -275,11 +284,7 @@ struct GestureLab: View {
 
     /// S3 / S7: predict, clamp to the track, spring the base with the same animation as the reset.
     private func settle(_ v: DragGesture.Value) {
-        let carry = projectedCarry(
-            translation: v.translation.width,
-            predicted: v.predictedEndTranslation.width,
-            velocity: v.velocity.width)
-        let p = base + carry
+        let p = base + releaseCarry(v, tag: "keep")
         let target = min(max(p, -trackLimit), trackLimit)
         landing = target
         withAnimation(release) {
@@ -353,11 +358,7 @@ struct CompareLanes: View {
                             .onChanged { finger = $0.location }
                             .onEnded { v in
                                 withAnimation(.easeOut(duration: 0.25)) { finger = nil }
-                                let carry = projectedCarry(
-                                    translation: v.translation.width,
-                                    predicted: v.predictedEndTranslation.width,
-                                    velocity: v.velocity.width)
-                                let p = base + carry
+                                let p = base + releaseCarry(v, tag: "swiftuiLane")
                                 withAnimation(release) {
                                     base = min(max(p, -trackLimit), trackLimit)
                                 }
@@ -400,107 +401,21 @@ func laneCard(_ title: String) -> some View {
     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(ice.opacity(0.75), lineWidth: 1.4))
 }
 
-/// Bridges XCUITest/SwiftUI drags into the UIKit spring card (simctl does not reliably hit UIViewRepresentable).
-final class UIKitLaneBridge {
-    weak var view: ThrowLaneView?
-    func drag(translationX: CGFloat, finger: CGPoint) {
-        view?.applyExternalDrag(translationX: translationX, finger: finger)
-    }
-    func end(
-        translationX: CGFloat, predictedX: CGFloat, velocityX: CGFloat,
-        onRest: @escaping (CGFloat) -> Void
-    ) {
-        view?.applyExternalEnd(
-            translationX: translationX,
-            predictedX: predictedX,
-            velocityX: velocityX,
-            onRest: onRest)
-    }
-}
-
+/// UIKit lane: a plain UIView with a real UIPanGestureRecognizer. No SwiftUI gesture, no proxy view.
 private struct UIKitLaneRow: View {
-    @GestureState(resetTransaction: Transaction(animation: release))
-    private var liveDrag = CGSize.zero
-    @State private var restX: CGFloat = -trackLimit
-    @State private var finger: CGPoint?
-    @State private var bridge = UIKitLaneBridge()
-
     var body: some View {
-        ZStack {
-            UIKitThrowLane(bridge: bridge) { restX = $0 }
-                .frame(height: 210)
-                .accessibilityHidden(true)
-            // Real UIKit card draws underneath; XCTest must hit a StaticText (not Other).
-            laneCard("UIKIT")
-                .opacity(0.02)
-                .offset(x: restX + liveDrag.width)
-                .allowsHitTesting(false)
-            Text("Flick →")
-                .font(.system(size: 16, weight: .black, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 112, height: 90)
-                .opacity(0.02)
-                .offset(x: restX + liveDrag.width)
-                .contentShape(RoundedRectangle(cornerRadius: 16))
-                .gesture(
-                    DragGesture(minimumDistance: 0, coordinateSpace: .named("uikitLane"))
-                        .onChanged { v in
-                            finger = v.location
-                            bridge.drag(
-                                translationX: v.translation.width,
-                                finger: v.location)
-                        }
-                        .updating($liveDrag) { v, state, transaction in
-                            state = v.translation
-                            transaction.isContinuous = true
-                            transaction.tracksVelocity = true
-                            finger = v.location
-                            bridge.drag(
-                                translationX: v.translation.width,
-                                finger: v.location)
-                        }
-                        .onEnded { v in
-                            withAnimation(.easeOut(duration: 0.25)) { finger = nil }
-                            bridge.end(
-                                translationX: v.translation.width,
-                                predictedX: v.predictedEndTranslation.width,
-                                velocityX: v.velocity.width
-                            ) { restX = $0 }
-                        }
-                )
-                .accessibilityIdentifier("lane.uikit.card")
-                .accessibilityValue("\(Int((restX + liveDrag.width).rounded()))")
-            if let finger {
-                Circle().fill(Color.white.opacity(0.85)).frame(width: 34, height: 34)
-                    .overlay(Circle().stroke(ice, lineWidth: 3))
-                    .position(finger).allowsHitTesting(false)
-            }
-        }
-        .coordinateSpace(name: "uikitLane")
-        .frame(height: 210)
+        UIKitThrowLane()
+            .frame(height: 210)
     }
 }
 
 /// UIKit lane: exactly the S4/S5 code from the reel.
 struct UIKitThrowLane: UIViewRepresentable {
-    let bridge: UIKitLaneBridge
-    var onRestXChange: (CGFloat) -> Void
-
-    func makeUIView(context: Context) -> ThrowLaneView {
-        let view = ThrowLaneView()
-        view.onRestXChange = onRestXChange
-        bridge.view = view
-        return view
-    }
-
-    func updateUIView(_ uiView: ThrowLaneView, context: Context) {
-        uiView.onRestXChange = onRestXChange
-        bridge.view = uiView
-    }
+    func makeUIView(context: Context) -> ThrowLaneView { ThrowLaneView() }
+    func updateUIView(_ uiView: ThrowLaneView, context: Context) {}
 }
 
 final class ThrowLaneView: UIView {
-  var onRestXChange: ((CGFloat) -> Void)?
   private let card = UIView()
   private let touchDot = UIView()
   private var startCenter = CGPoint.zero
@@ -517,10 +432,12 @@ final class ThrowLaneView: UIView {
     card.layer.cornerRadius = 16
     card.layer.borderColor = ice.withAlphaComponent(0.75).cgColor
     card.layer.borderWidth = 1.4
-    card.isUserInteractionEnabled = false
-    isUserInteractionEnabled = false
-    accessibilityElementsHidden = true
-    isAccessibilityElement = false
+    // XCUITest finds the real UIKit card by identifier; drags are real touches to the recognizer.
+    card.isAccessibilityElement = true
+    card.accessibilityIdentifier = "lane.uikit.card"
+    card.accessibilityLabel = "UIKIT"
+    card.accessibilityTraits = .staticText
+    card.accessibilityValue = "\(Int(restX))"
     let title = UILabel()
     title.text = "UIKIT"
     title.font = .monospacedSystemFont(ofSize: 11, weight: .black)
@@ -550,59 +467,38 @@ final class ThrowLaneView: UIView {
     touchDot.alpha = 0
     touchDot.isUserInteractionEnabled = false
     addSubview(touchDot)
-    onRestXChange?(restX)
+    let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+    card.addGestureRecognizer(pan)
   }
 
-  func applyExternalDrag(translationX: CGFloat, finger: CGPoint) {
-    if !isDraggingCard {
-      isDraggingCard = true
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard animator == nil, !isDraggingCard else { return }
+    card.center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
+  }
+
+  @objc private func handlePan(_ pan: UIPanGestureRecognizer) {
+    switch pan.state {
+    case .began:
       animator?.stopAnimation(true)
-      layoutIfNeeded()
-      if startCenter == .zero {
-        card.center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
-      }
+      isDraggingCard = true
       startCenter = card.center
       touchDot.alpha = 1
+      touchDot.center = pan.location(in: self)
+    case .changed:
+      let t = pan.translation(in: self)
+      card.center = CGPoint(x: startCenter.x + t.x, y: startCenter.y)
+      touchDot.center = pan.location(in: self)
+    case .ended, .cancelled:
+      isDraggingCard = false
+      UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
+      finishThrow(velocity: pan.velocity(in: self))
+    default:
+      break
     }
-    card.center = CGPoint(x: startCenter.x + translationX, y: startCenter.y)
-    touchDot.center = finger
   }
-
-  func applyExternalEnd(
-    translationX: CGFloat, predictedX: CGFloat, velocityX: CGFloat,
-    onRest: @escaping (CGFloat) -> Void
-  ) {
-    if !isDraggingCard, abs(translationX) < 0.5 { return }
-    isDraggingCard = false
-    UIView.animate(withDuration: 0.25) { self.touchDot.alpha = 0 }
-    let carry = projectedCarry(
-      translation: translationX, predicted: predictedX, velocity: velocityX)
-    let restAtStart = startCenter.x - bounds.midX
-    let x = min(max(restAtStart + carry, -trackLimit), trackLimit)
-    let target = CGPoint(x: bounds.midX + x, y: card.center.y)
-    let dx = target.x - card.center.x
-    let rel = CGVector(
-      dx: abs(dx) > 1 ? velocityX / dx : 0,
-      dy: 0)
-    let spring = UISpringTimingParameters(dampingRatio: 0.8, initialVelocity: rel)
-    let animator = UIViewPropertyAnimator(duration: 0.6, timingParameters: spring)
-    animator.addAnimations { self.card.center = target }
-    animator.startAnimation()
-    self.animator = animator
-    restX = x
-    onRest(restX)
-    onRestXChange?(restX)
-  }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        guard animator == nil, !isDraggingCard else { return }
-        let center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
-        card.center = center
-        startCenter = center
-    }
 
   private func finishThrow(velocity v: CGPoint) {
     let rate = UIScrollView.DecelerationRate.normal.rawValue
@@ -610,17 +506,16 @@ final class ThrowLaneView: UIView {
     let x = min(max(projected - bounds.midX, -trackLimit), trackLimit)
     let target = CGPoint(x: bounds.midX + x, y: card.center.y)
     let dx = target.x - card.center.x
-    let dy = target.y - card.center.y
-    let rel = CGVector(
-      dx: abs(dx) > 1 ? v.x / dx : 0,
-      dy: abs(dy) > 1 ? v.y / dy : 0)
+    let rel = CGVector(dx: abs(dx) > 1 ? v.x / dx : 0, dy: 0)
+    NSLog("EP06REL uikitLane centerX=%.1f velocity=%.1f projected=%.1f target=%.1f", card.center.x - bounds.midX, v.x, projected - bounds.midX, x)
     let spring = UISpringTimingParameters(dampingRatio: 0.8, initialVelocity: rel)
     let animator = UIViewPropertyAnimator(duration: 0.6, timingParameters: spring)
     animator.addAnimations { self.card.center = target }
+    animator.addCompletion { [weak self] _ in self?.animator = nil }
     animator.startAnimation()
     self.animator = animator
     restX = x
-    onRestXChange?(restX)
+    card.accessibilityValue = "\(Int(x.rounded()))"
   }
 }
 
@@ -652,6 +547,9 @@ enum LaunchConfig {
                 i += 2
             case "-ShowTarget" where i + 1 < args.count:
                 UserDefaults.standard.set(args[i + 1] == "1", forKey: "ShowTarget")
+                i += 2
+            case "-Carry" where i + 1 < args.count:
+                UserDefaults.standard.set(args[i + 1] == "1", forKey: "Carry")
                 i += 2
             default:
                 i += 1
