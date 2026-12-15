@@ -433,7 +433,18 @@ final class ThrowLaneView: UIView {
         touchDot.isUserInteractionEnabled = false
         addSubview(touchDot)
         card.accessibilityValue = "\(Int(restX))"
-        card.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
+        // SwiftUI subviews inside the hosting view steal XCTest/UI touches unless the lane
+        // owns hit-testing and the pan recognizer is on the container.
+        card.isUserInteractionEnabled = false
+        isUserInteractionEnabled = true
+        addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard isUserInteractionEnabled, !isHidden, alpha > 0.01 else { return nil }
+        guard bounds.contains(point) else { return nil }
+        if card.frame.contains(point) { return self }
+        return nil
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
