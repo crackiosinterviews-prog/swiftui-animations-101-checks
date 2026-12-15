@@ -431,7 +431,7 @@ private struct UIKitLaneRow: View {
                 .frame(height: 210)
             // XCTest drives DragGesture on StaticText-like laneCard, not Color.clear (Other).
             laneCard("UIKIT")
-                .opacity(0.12)
+                .opacity(0.02)
                 .offset(x: restX + liveDrag.width)
                 .contentShape(RoundedRectangle(cornerRadius: 16))
                 .gesture(
@@ -547,6 +547,10 @@ final class ThrowLaneView: UIView {
     if !isDraggingCard {
       isDraggingCard = true
       animator?.stopAnimation(true)
+      layoutIfNeeded()
+      if startCenter == .zero {
+        card.center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
+      }
       startCenter = card.center
       touchDot.alpha = 1
     }
@@ -584,9 +588,10 @@ final class ThrowLaneView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if animator == nil, startCenter == .zero {
-            card.center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
-        }
+        guard animator == nil, !isDraggingCard else { return }
+        let center = CGPoint(x: bounds.midX + restX, y: bounds.midY)
+        card.center = center
+        startCenter = center
     }
 
   private func finishThrow(velocity v: CGPoint) {
